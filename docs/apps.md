@@ -132,6 +132,25 @@ Memakai template **Berry Admin** dari `public/berry-admin/`. Rute terpisah di
 - `/admin-dash/dashboard` — kartu statistik (`/api/admin/stats`).
 - `/admin-dash/wall` — moderasi dinding pesan (`/api/admin/wall`).
 - `/admin-dash/banned-words` — kelola kata terlarang (`/api/admin/banned-words`).
+- `/admin-dash/news` — berita (`/api/admin/news`).
+- `/admin-dash/performance` — rekap pertunjukan (`/api/admin/performance`), filter kategori/section + CRUD.
+- `/admin-dash/event` — agenda MNG/2-shot/video call (`/api/admin/event`), CRUD + tautkan ke performance.
+  Master kategori event dikelola dari panel "Kategori Event" di halaman yang sama
+  (`/api/admin/event-category`): 1 kategori → banyak event. Kategori event dan
+  kategori rekap berbagi tabel `rekap_categories`, dibedakan kolom `scope`
+  (`rekap` / `event`).
+
+## Zona waktu
+
+- Kolom `timestamp` di database **disimpan sebagai UTC** (konvensi Prisma),
+  walau session timezone Postgres = `Asia/Jakarta`.
+- Kolom `date` (`performed_at`, `event_date`, `published_at`) = tanggal murni.
+- Format tampilan (semua lewat `src/lib/datetime.ts`):
+  - `formatDateOnly()` → kolom `date`, pakai `getUTC*` supaya hari tidak bergeser.
+  - `formatDateTimeWIB()` / `formatDateTimeShortWIB()` → kolom `timestamp`,
+    ditampilkan dalam WIB (`Asia/Jakarta`), sama dengan yang dilihat fans.
+  - `toWibDateTimeInput()` / `wibInputToIso()` → form `datetime-local` di admin
+    memakai waktu WIB, disimpan kembali sebagai UTC.
 
 Detail:
 - `src/views/admin/` — `AdminLayout.vue` (sidebar + topbar Berry) dan halaman lain.

@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { adminNewsApi, type AdminNewsPost } from '@/lib/adminAuth'
+import { formatDateOnly } from '@/lib/datetime'
 
 const router = useRouter()
 
@@ -43,11 +44,8 @@ async function remove(post: AdminNewsPost) {
 }
 
 function fmt(value: string): string {
-  return new Date(value).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+  // Kolom `published_at` bertipe date (tanpa jam) → pakai UTC agar tidak bergeser.
+  return formatDateOnly(value)
 }
 
 watch(status, () => load(1))

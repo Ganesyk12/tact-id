@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { formatDateTimeShortWIB } from '@/lib/datetime'
 
 interface Pesan {
   nama: string
@@ -149,10 +150,7 @@ const pesanTampil = computed(() => {
 })
 
 function formatTanggal(t: string | undefined) {
-  if (!t) return '—'
-  const d = new Date(t)
-  if (Number.isNaN(d.getTime())) return '—'
-  return d.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
+  return formatDateTimeShortWIB(t)
 }
 
 async function kirim() {

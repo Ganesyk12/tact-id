@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { adminApi, type WallMessage } from '@/lib/adminAuth'
+import { formatDateTimeWIB } from '@/lib/datetime'
 
 const STATUSES = ['approved', 'pending', 'rejected'] as const
 type Status = (typeof STATUSES)[number]
@@ -49,7 +50,7 @@ async function remove(msg: WallMessage) {
 }
 
 function fmt(value: string): string {
-  return new Date(value).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+  return formatDateTimeWIB(value)
 }
 
 function statusColor(s: string): string {

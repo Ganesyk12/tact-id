@@ -6,6 +6,9 @@ import AdminLayout from '../views/admin/AdminLayout.vue'
 //   /admin-dash/dashboard    → ringkasan
 //   /admin-dash/wall         → moderasi dinding pesan
 //   /admin-dash/banned-words → kelola kata terlarang
+//   /admin-dash/news         → berita
+//   /admin-dash/performance  → rekap pertunjukan
+//   /admin-dash/event        → agenda event
 export const adminRoutes: RouteRecordRaw[] = [
   {
     path: '/admin-dash',
@@ -59,6 +62,30 @@ export const adminRoutes: RouteRecordRaw[] = [
         name: 'admin-news-detail',
         component: () => import('../views/admin/AdminNewsDetailView.vue'),
         meta: { title: 'Detail Berita', requiresAdmin: true },
+      },
+      {
+        path: 'performance',
+        name: 'admin-performance',
+        component: () => import('../views/admin/AdminPerformanceView.vue'),
+        meta: { title: 'Admin Performance', requiresAdmin: true },
+      },
+      {
+        path: 'performance/new',
+        name: 'admin-performance-new',
+        component: () => import('../views/admin/AdminPerformanceEditView.vue'),
+        meta: { title: 'Tambah Performance', requiresAdmin: true },
+      },
+      {
+        path: 'performance/:id',
+        name: 'admin-performance-edit',
+        component: () => import('../views/admin/AdminPerformanceEditView.vue'),
+        meta: { title: 'Edit Performance', requiresAdmin: true },
+      },
+      {
+        path: 'event',
+        name: 'admin-event',
+        component: () => import('../views/admin/AdminEventView.vue'),
+        meta: { title: 'Admin Event', requiresAdmin: true },
       },
     ],
   },

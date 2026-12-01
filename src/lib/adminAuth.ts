@@ -249,3 +249,182 @@ export const adminNewsApi = {
   createTag: (label: string) =>
     adminRequest<NewsTag>('/admin/news/tags', { method: 'POST', body: JSON.stringify({ label }) }),
 }
+
+// ---- Performance (rekap pertunjukan) ----
+export type AdminRekapCategory = { id: number; key: string; label: string }
+export type AdminSetlist = { id: number; title: string }
+export type AdminSong = { id: number; title: string }
+export type AdminMember = { id: number; name: string }
+
+export type AdminPerformanceSong = { song: AdminSong; role: string }
+export type AdminPerformanceMember = { member: AdminMember }
+
+export type AdminPerformance = {
+  id: number
+  categoryId: number
+  category: AdminRekapCategory
+  section: string | null
+  name: string | null
+  stageType: string | null
+  performedAt: string | null
+  endDate: string | null
+  location: string | null
+  channel: string | null
+  note: string | null
+  setlistId: number | null
+  setlist: AdminSetlist | null
+  setlistLabel: string | null
+  sortOrder: number
+  isPublished: boolean
+  songs: AdminPerformanceSong[]
+  members: AdminPerformanceMember[]
+  _count: { events: number; timelineEvents: number }
+}
+
+export type PerformanceMeta = {
+  categories: AdminRekapCategory[]
+  setlists: AdminSetlist[]
+  songs: AdminSong[]
+  members: AdminMember[]
+  sections: string[]
+}
+
+export type PerformanceInput = {
+  categoryId: number | null
+  section: string | null
+  name: string | null
+  stageType: string | null
+  performedAt: string | null
+  endDate: string | null
+  location: string | null
+  channel: string | null
+  note: string | null
+  setlistId: number | null
+  setlistLabel: string | null
+  sortOrder: number
+  isPublished: boolean
+  songs: { songId: number; role: string }[]
+  members: { memberId: number }[]
+}
+
+export const adminPerformanceApi = {
+  meta: () => adminRequest<PerformanceMeta>('/admin/performance/meta'),
+  list: (params: { page?: number; limit?: number; category?: string; section?: string; q?: string } = {}) => {
+    const query = new URLSearchParams()
+    if (params.page) query.set('page', String(params.page))
+    if (params.limit) query.set('limit', String(params.limit))
+    if (params.category) query.set('category', params.category)
+    if (params.section) query.set('section', params.section)
+    if (params.q) query.set('q', params.q)
+    return adminRequest<Paginated<AdminPerformance>>(`/admin/performance?${query}`)
+  },
+  get: (id: number) => adminRequest<AdminPerformance>(`/admin/performance/${id}`),
+  create: (input: PerformanceInput) =>
+    adminRequest<AdminPerformance>('/admin/performance', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  update: (id: number, input: PerformanceInput) =>
+    adminRequest<AdminPerformance>(`/admin/performance/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    }),
+  remove: (id: number) => adminRequest<void>(`/admin/performance/${id}`, { method: 'DELETE' }),
+}
+
+// ---- Event ----
+export type AdminEventCategory = {
+  id: number
+  key: string | null
+  label: string
+  description: string | null
+  sortOrder: number
+  isActive: boolean
+  scope?: string
+  _count?: { events: number }
+}
+
+export type AdminEventPerformance = {
+  id: number
+  name: string | null
+  stageType: string | null
+  performedAt: string | null
+  section: string | null
+  category: AdminRekapCategory
+  setlist: AdminSetlist | null
+}
+
+export type AdminEvent = {
+  id: number
+  categoryId: number
+  category: AdminEventCategory
+  title: string
+  imageUrl: string | null
+  startsAt: string | null
+  endsAt: string | null
+  location: string | null
+  isPublished: boolean
+  createdAt: string
+  performanceId: number | null
+  performance: AdminEventPerformance | null
+}
+
+export type EventMeta = {
+  categories: AdminEventCategory[]
+  performances: { id: number; label: string }[]
+}
+
+export type EventInput = {
+  categoryId: number | null
+  title: string
+  imageUrl: string | null
+  startsAt: string | null
+  endsAt: string | null
+  location: string | null
+  isPublished: boolean
+  performanceId: number | null
+}
+
+export const adminEventApi = {
+  meta: () => adminRequest<EventMeta>('/admin/event/meta'),
+  list: (params: { page?: number; limit?: number; category?: string; q?: string } = {}) => {
+    const query = new URLSearchParams()
+    if (params.page) query.set('page', String(params.page))
+    if (params.limit) query.set('limit', String(params.limit))
+    if (params.category) query.set('category', params.category)
+    if (params.q) query.set('q', params.q)
+    return adminRequest<Paginated<AdminEvent>>(`/admin/event?${query}`)
+  },
+  get: (id: number) => adminRequest<AdminEvent>(`/admin/event/${id}`),
+  create: (input: EventInput) =>
+    adminRequest<AdminEvent>('/admin/event', { method: 'POST', body: JSON.stringify(input) }),
+  update: (id: number, input: EventInput) =>
+    adminRequest<AdminEvent>(`/admin/event/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    }),
+  remove: (id: number) => adminRequest<void>(`/admin/event/${id}`, { method: 'DELETE' }),
+}
+
+// ---- Master kategori event ----
+export type EventCategoryInput = {
+  label: string
+  key?: string | null
+  description?: string | null
+  isActive?: boolean
+}
+
+export const adminEventCategoryApi = {
+  list: () => adminRequest<{ items: AdminEventCategory[] }>('/admin/event-category'),
+  create: (input: EventCategoryInput) =>
+    adminRequest<AdminEventCategory>('/admin/event-category', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  update: (id: number, input: Partial<EventCategoryInput> & { sortOrder?: number }) =>
+    adminRequest<AdminEventCategory>(`/admin/event-category/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    }),
+  remove: (id: number) => adminRequest<void>(`/admin/event-category/${id}`, { method: 'DELETE' }),
+}

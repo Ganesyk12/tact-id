@@ -21,7 +21,11 @@ const groups = [
   {
     label: 'Konten',
     icon: 'ti ti-file-text',
-    items: [{ to: '/admin-dash/news', label: 'Berita', icon: 'ti ti-news' }],
+    items: [
+      { to: '/admin-dash/news', label: 'Berita', icon: 'ti ti-news' },
+      { to: '/admin-dash/performance', label: 'Performance', icon: 'ti ti-music' },
+      { to: '/admin-dash/event', label: 'Event', icon: 'ti ti-calendar-event' },
+    ],
   },
   {
     label: 'Situs',
