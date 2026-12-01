@@ -193,7 +193,7 @@ onUnmounted(() => {
           <div class="color-bar darkblue"></div>Rumah Delynn
       </div>
       
-      <div class="cell property" style="grid-column: 11; grid-row: 5%;">
+      <div class="cell property" style="grid-column: 11; grid-row: 5;">
           <div class="color-bar darkblue"></div>Rumah Trisha
       </div>
       

@@ -426,19 +426,22 @@
     border: 1px solid rgba(0,0,0,0.2);
     backdrop-filter: blur(6px);
     pointer-events: none;
+    /* di atas sel papan supaya tidak terlihat tertimpa */
+    z-index: 30;
 
 }
+/* 4 pojok, tapi digeser masuk ke area tengah papan (skala mengikuti ukuran papan) */
 .g-monopoli .playerHUD.p1 {
- top: 65px; left: 65px; 
+ top: 15%; left: 15%; 
 }
 .g-monopoli .playerHUD.p2 {
- top: 65px; right: 65px; 
+ top: 15%; right: 15%; 
 }
 .g-monopoli .playerHUD.p3 {
- bottom: 65px; left: 65px; 
+ bottom: 15%; left: 15%; 
 }
 .g-monopoli .playerHUD.p4 {
- bottom: 65px; right: 65px; 
+ bottom: 15%; right: 15%; 
 }
 .g-monopoli .playerHUD {
 
@@ -601,3 +604,41 @@
 }
 
   
+/* ============================================================
+   Integrasi Vue TACT.id — layout
+   Jangan center vertikal (bikin ruang kosong besar di atas),
+   rapatkan jarak menu & papan.
+   ============================================================ */
+.g-monopoli main {
+  justify-content: flex-start;
+  /* Jangan biarkan wrapper menu yang sudah disembunyikan
+     mengisi ruang tersisa (bikin papan terdorong ke bawah / mepet footer). */
+  flex: 0 0 auto;
+}
+
+.g-monopoli #menu {
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.g-monopoli #gameWrapper {
+  margin-top: 16px;
+  margin-bottom: 80px;
+}
+
+@media (max-width: 768px) {
+  .g-monopoli #menu {
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+
+  .g-monopoli #gameWrapper {
+    margin-top: 8px;
+    margin-bottom: 16px;
+  }
+
+  .g-monopoli .board {
+    width: 96vmin;
+    height: 96vmin;
+  }
+}

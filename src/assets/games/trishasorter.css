@@ -719,15 +719,19 @@
 @media (max-width: 768px) {
 .g-trishasorter .sort-container {
 
-    flex-direction: column;
-    gap: 14px;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+    margin: 26px auto;
   
 }
 .g-trishasorter .card {
 
-    width: 100%; 
-    max-width: 250px;
-    padding: 8px;
+    width: auto; 
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    padding: 6px;
   
 }
 .g-trishasorter .card img {
@@ -736,6 +740,16 @@
     aspect-ratio: 3 / 4;
     height: auto;
     border-radius: 10px;
+  
+}
+/* Di mobile, tag kategori dipindah ke atas kartu supaya tidak menutupi gambar */
+.g-trishasorter .card .category-label {
+
+    position: static;
+    top: auto;
+    left: auto;
+    align-self: center;
+    margin: 0 auto 6px;
   
 }
 .g-trishasorter .or-text {

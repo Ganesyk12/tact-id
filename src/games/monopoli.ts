@@ -190,16 +190,22 @@ function makeToken(i) {
     return t;
 }
 
+// Cari elemen sel/corner papan berdasarkan grid-column & grid-row.
+// Tidak memakai selector [style*=...] karena Vue menormalkan atribut style
+// (spasi dihilangkan) sehingga string tidak pernah cocok.
+function findTileEl(pos) {
+    const cells = board.querySelectorAll(".cell, .corner");
+    for (const el of cells) {
+        if (el.style.gridColumn === String(pos.col) && el.style.gridRow === String(pos.row)) {
+            return el;
+        }
+    }
+    return null;
+}
+
 function moveTokenTo(tile, token) {
     const pos = tileOrder[tile];
-
-    let selector = `.board .cell[style*="grid-column: ${pos.col}; grid-row: ${pos.row}"]`;
-    let target = document.querySelector(selector);
-
-    if (!target) {
-        selector = `.board .corner[style*="grid-column: ${pos.col}; grid-row: ${pos.row}"]`;
-        target = document.querySelector(selector);
-    }
+    const target = findTileEl(pos);
 
     if (!target) return;
 
@@ -393,9 +399,7 @@ function updatePropertyStar(tile, ownerIndex) {
 
     if (!prop) {
         const pos = tileOrder[tile];
-        let selector = `.board .cell[style*="grid-column: ${pos.col}; grid-row: ${pos.row}"],
-                        .board .corner[style*="grid-column: ${pos.col}; grid-row: ${pos.row}"]`;
-        prop = document.querySelector(selector);
+        prop = findTileEl(pos);
 
         if (!prop) return;
         prop.setAttribute("data-tile", tile);

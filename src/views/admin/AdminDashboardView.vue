@@ -15,9 +15,23 @@ const wallCards = [
 
 const actions = [
   {
+    to: '/admin-dash/news/new',
+    icon: 'ti ti-writing-sign',
+    color: 'primary',
+    title: 'Tulis Berita',
+    desc: 'Buat artikel berita baru untuk fansite.',
+  },
+  {
+    to: '/admin-dash/news',
+    icon: 'ti ti-news',
+    color: 'success',
+    title: 'Kelola Berita',
+    desc: 'Edit, hapus, dan atur status publikasi berita.',
+  },
+  {
     to: '/admin-dash/wall',
     icon: 'ti ti-message-2',
-    color: 'primary',
+    color: 'warning',
     title: 'Moderasi Dinding Pesan',
     desc: 'Setujui, tolak, atau hapus pesan penggemar.',
   },
@@ -79,12 +93,19 @@ onMounted(async () => {
       </div>
 
       <div class="col-md-6">
-        <div class="card">
+        <RouterLink to="/admin-dash/news" class="card stat-link">
           <div class="card-body">
-            <p class="text-muted mb-1">Berita</p>
-            <h3 class="mb-0">{{ stats?.news ?? 0 }}</h3>
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <p class="text-muted mb-1">Berita</p>
+                <h3 class="mb-0">{{ stats?.news ?? 0 }}</h3>
+              </div>
+              <div class="avtar avtar-s bg-light-primary">
+                <i class="ti ti-news f-20"></i>
+              </div>
+            </div>
           </div>
-        </div>
+        </RouterLink>
       </div>
       <div class="col-md-6">
         <div class="card">
@@ -121,6 +142,23 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+/* Kartu statistik yang bisa diklik */
+.stat-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.stat-link:hover {
+  border-color: var(--bs-primary, #1677ff);
+  box-shadow: 0 10px 24px rgba(20, 38, 90, 0.1);
+  transform: translateY(-2px);
+}
+
 .quick {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

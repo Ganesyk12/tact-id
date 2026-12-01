@@ -128,7 +128,7 @@ cari) dan editor `/admin-dash/news/new` atau `/admin-dash/news/:id`
 Memakai template **Berry Admin** dari `public/berry-admin/`. Rute terpisah di
 `src/router/admin.ts` (diimpor `default.ts`) dan semuanya berprefix `/admin-dash`:
 
-- `/admin-dash` — login (masukkan **Admin token**; divalidasi ke `/api/admin/stats`).
+- `/admin-dash` — login (**email + password** admin; `POST /api/admin/login`).
 - `/admin-dash/dashboard` — kartu statistik (`/api/admin/stats`).
 - `/admin-dash/wall` — moderasi dinding pesan (`/api/admin/wall`).
 - `/admin-dash/banned-words` — kelola kata terlarang (`/api/admin/banned-words`).
@@ -137,9 +137,9 @@ Detail:
 - `src/views/admin/` — `AdminLayout.vue` (sidebar + topbar Berry) dan halaman lain.
 - `src/composables/useBerryAssets.ts` — memuat CSS Berry **hanya** selama area admin
   terbuka, lalu melepasnya supaya tema situs utama tidak terganggu.
-- `src/lib/adminAuth.ts` — simpan token di `localStorage` (`tact.adminToken`) +
-  pembungkus fetch ber-`Authorization: Bearer`.
-- Guard route: halaman ber-`requiresAdmin` diarahkan ke login bila belum ada token;
+- `src/lib/adminAuth.ts` — simpan sesi login di `localStorage` (`tact.adminSession`)
+  + pembungkus fetch ber-`Authorization: Bearer <sessionToken>`.
+- Guard route: halaman ber-`requiresAdmin` diarahkan ke login bila belum ada sesi;
   login dilewati bila sudah masuk.
 - Header/footer/chat situs utama disembunyikan otomatis di `/admin-dash/*` (lihat `App.vue`).
 

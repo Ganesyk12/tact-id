@@ -594,7 +594,7 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
 
     ctx.fillStyle = '#241a2e'
     ctx.font = `600 26px ${FONT}`
-    ctx.fillText('Coba dan sortir fotomu di', W / 2, 1078)
+    ctx.fillText('Coba dan sortir foto trisha favoritmu disini', W / 2, 1078)
 
     ctx.fillStyle = '#d6336c'
     ctx.font = `800 32px ${FONT}`
@@ -848,7 +848,7 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
     closeShare()
     shareDataUrl = null
     sharePromise = null
-    filterSection.style.display = 'block'
+    filterSection.style.display = 'flex'
     sorterSection.style.display = 'none'
     resultSection.style.display = 'none'
     jenisFoto.value = ''

@@ -1,30 +1,136 @@
 import { API_BASE } from './api'
 
-const TOKEN_KEY = 'tact.adminToken'
+const SESSION_KEY = 'tact.adminSession'
 
-export function getAdminToken(): string {
-  return localStorage.getItem(TOKEN_KEY) ?? ''
+export type AdminUser = {
+  id: number
+  email: string
+  role: string
+}
+
+export type AdminSession = {
+  token: string
+  expiresAt: string
+  user: AdminUser
+}
+
+function readSession(): AdminSession | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY)
+    if (!raw) return null
+    const session = JSON.parse(raw) as AdminSession
+    if (!session?.token) return null
+    if (session.expiresAt && new Date(session.expiresAt).getTime() <= Date.now()) {
+      localStorage.removeItem(SESSION_KEY)
+      return null
+    }
+    return session
+  } catch {
+    return null
+  }
+}
+
+export function getAdminSession(): AdminSession | null {
+  return readSession()
+}
+
+export function getAdminUser(): AdminUser | null {
+  return readSession()?.user ?? null
 }
 
 export function isAdminAuthed(): boolean {
-  return getAdminToken().length > 0
+  return readSession() !== null
 }
 
-export function setAdminToken(token: string) {
-  localStorage.setItem(TOKEN_KEY, token)
+export function setAdminSession(session: AdminSession) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session))
 }
 
-export function clearAdminToken() {
-  localStorage.removeItem(TOKEN_KEY)
+export function clearAdminSession() {
+  localStorage.removeItem(SESSION_KEY)
+}
+
+/** Login pakai email + password, simpan token sesi di localStorage. */
+export async function adminLogin(email: string, password: string): Promise<AdminUser> {
+  const res = await fetch(`${API_BASE}/admin/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  })
+
+  if (!res.ok) {
+    let message = `Login gagal (${res.status})`
+    try {
+      const data = (await res.json()) as { error?: { message?: string } }
+      if (data?.error?.message) message = data.error.message
+    } catch {
+      /* ignore */
+    }
+    throw new Error(message)
+  }
+
+  const data = (await res.json()) as {
+    token: string
+    expiresAt: string
+    user: AdminUser
+  }
+
+  setAdminSession({ token: data.token, expiresAt: data.expiresAt, user: data.user })
+  return data.user
+}
+
+/** Admin yang sedang login mengganti passwordnya sendiri. */
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  const session = readSession()
+  if (!session) throw new Error('Belum login')
+
+  const res = await fetch(`${API_BASE}/admin/password`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${session.token}`,
+    },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  })
+
+  if (!res.ok) {
+    let message = `Gagal memperbarui password (${res.status})`
+    try {
+      const data = (await res.json()) as { error?: { message?: string } }
+      if (data?.error?.message) message = data.error.message
+    } catch {
+      /* ignore */
+    }
+    throw new Error(message)
+  }
+}
+
+/** Cek sesi masih valid di server. */
+export async function verifyAdminSession(): Promise<boolean> {
+  const session = readSession()
+  if (!session) return false
+
+  try {
+    const res = await fetch(`${API_BASE}/admin/me`, {
+      headers: { authorization: `Bearer ${session.token}` },
+    })
+    if (!res.ok) {
+      if (res.status === 401) clearAdminSession()
+      return false
+    }
+    return true
+  } catch {
+    return false
+  }
 }
 
 async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = getAdminToken()
+  const session = readSession()
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       ...(init.body ? { 'content-type': 'application/json' } : {}),
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      ...(session ? { authorization: `Bearer ${session.token}` } : {}),
       ...(init.headers ?? {}),
     },
   })
@@ -36,6 +142,7 @@ async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T>
     } catch {
       /* ignore */
     }
+    if (res.status === 401) clearAdminSession()
     throw new Error(message)
   }
   if (res.status === 204) return undefined as T
@@ -64,15 +171,6 @@ export type BannedWord = { id: number; word: string }
 export type Paginated<T> = {
   items: T[]
   meta: { total: number; page: number; limit: number; totalPages: number }
-}
-
-// ---- Endpoint ----
-/** Validasi token dengan memanggil endpoint terproteksi. */
-export async function verifyAdminToken(token: string): Promise<boolean> {
-  const res = await fetch(`${API_BASE}/admin/stats`, {
-    headers: { authorization: `Bearer ${token}` },
-  })
-  return res.ok
 }
 
 export const adminApi = {
@@ -149,8 +247,5 @@ export const adminNewsApi = {
   remove: (id: number) => adminRequest<void>(`/admin/news/${id}`, { method: 'DELETE' }),
   tags: () => adminRequest<{ items: NewsTag[] }>('/admin/news/tags'),
   createTag: (label: string) =>
-    adminRequest<NewsTag>('/admin/news/tags', {
-      method: 'POST',
-      body: JSON.stringify({ label }),
-    }),
+    adminRequest<NewsTag>('/admin/news/tags', { method: 'POST', body: JSON.stringify({ label }) }),
 }
