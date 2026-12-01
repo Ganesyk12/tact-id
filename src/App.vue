@@ -10,6 +10,9 @@ const scrolled = ref(false)
 const menuOpen = ref(false)
 
 const overHero = computed(() => route.name === 'home' && !scrolled.value)
+const isAdmin = computed(
+  () => route.path === '/admin-dash' || route.path.startsWith('/admin-dash/'),
+)
 
 function onScroll() {
   scrolled.value = window.scrollY > 24
@@ -30,8 +33,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="site">
+  <div class="site" :class="{ 'is-admin': isAdmin }">
     <header
+      v-if="!isAdmin"
       class="site-header"
       :class="{ 'is-scrolled': scrolled, 'is-open': menuOpen, 'is-over-hero': overHero }"
     >
@@ -59,8 +63,8 @@ onUnmounted(() => {
 
     <RouterView />
 
-    <SiteFooter />
-    <TrishaBot />
+    <SiteFooter v-if="!isAdmin" />
+    <TrishaBot v-if="!isAdmin" />
   </div>
 </template>
 

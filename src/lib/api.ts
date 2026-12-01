@@ -1,6 +1,8 @@
 const rawBase = import.meta.env.VITE_API_URL as string | undefined
 const BASE = (rawBase?.replace(/\/+$/, '') || '/api').trim()
 
+export const API_BASE = BASE
+
 export type RekapSong = { id: number; title: string; role: string }
 export type RekapMember = { id: number; name: string }
 export type RekapSetlist = { id: number; title: string } | null

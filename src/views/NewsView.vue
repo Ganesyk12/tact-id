@@ -1,6 +1,31 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { articles } from '@/data/news'
+import { fetchNewsList } from '@/lib/news'
+import type { NewsArticle } from '@/data/news'
+
+const items = ref<NewsArticle[]>([])
+const loading = ref(true)
+const error = ref<string | null>(null)
+const page = ref(1)
+const totalPages = ref(1)
+
+async function load(next = 1) {
+  loading.value = true
+  error.value = null
+  try {
+    const res = await fetchNewsList({ page: next, limit: 9 })
+    items.value = next === 1 ? res.items : [...items.value, ...res.items]
+    page.value = res.meta.page
+    totalPages.value = res.meta.totalPages
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Gagal memuat berita'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => load(1))
 </script>
 
 <template>
@@ -12,9 +37,11 @@ import { articles } from '@/data/news'
         <p class="lede">Kumpulan kabar, pencapaian, dan momen Trisha bersama JKT48 Generasi 12.</p>
       </header>
 
-      <div class="news__grid">
+      <p v-if="error" class="news__state">{{ error }}</p>
+
+      <div v-if="items.length" class="news__grid">
         <RouterLink
-          v-for="article in articles"
+          v-for="article in items"
           :key="article.slug"
           class="news-item"
           :to="`/news/${article.slug}`"
@@ -33,6 +60,14 @@ import { articles } from '@/data/news'
             <span class="news-item__more">Read More →</span>
           </div>
         </RouterLink>
+      </div>
+
+      <p v-else-if="!loading" class="news__state">Belum ada berita.</p>
+
+      <div v-if="page < totalPages" class="news__more">
+        <button type="button" class="btn btn--ghost" :disabled="loading" @click="load(page + 1)">
+          {{ loading ? 'Memuat…' : 'Muat lebih banyak' }}
+        </button>
       </div>
     </div>
   </main>
@@ -148,5 +183,16 @@ import { articles } from '@/data/news'
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.news__state {
+  color: var(--muted);
+  padding: 24px 0;
+}
+
+.news__more {
+  display: flex;
+  justify-content: center;
+  margin-top: 36px;
 }
 </style>

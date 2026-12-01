@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { isAdminAuthed } from '@/lib/adminAuth'
 import defaultRoutes, { siteTitle } from './default'
 
 const router = createRouter({
@@ -12,6 +13,17 @@ const router = createRouter({
     // navigasi biasa: selalu mulai dari atas
     return { top: 0 }
   },
+})
+
+// Proteksi area admin: wajib punya token, dan login tidak dibuka lagi kalau sudah masuk.
+router.beforeEach((to) => {
+  if (to.meta.requiresAdmin && !isAdminAuthed()) {
+    return { name: 'admin-login' }
+  }
+  if (to.name === 'admin-login' && isAdminAuthed()) {
+    return { name: 'admin-dashboard' }
+  }
+  return true
 })
 
 // Judul dokumen dinamis per view: "TACT.id - <Halaman>"

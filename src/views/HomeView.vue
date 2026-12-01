@@ -4,9 +4,17 @@ import heroVideo from '@/assets/video/trishahero.mp4'
 import CountdownTimer from '@/components/CountdownTimer.vue'
 import GallerySection from '@/components/GallerySection.vue'
 import MessageWall from '@/components/MessageWall.vue'
-import { articles } from '@/data/news'
+import { fetchNewsList } from '@/lib/news'
 import { profile } from '@/data/profile'
 import { site } from '@/data/site'
+import { onMounted, ref } from 'vue'
+import type { NewsArticle } from '@/data/news'
+
+const news = ref<NewsArticle[]>([])
+onMounted(async () => {
+  const res = await fetchNewsList({ page: 1, limit: 6 })
+  news.value = res.items
+})
 
 const calendarSrc =
   'https://calendar.google.com/calendar/embed?src=trishalandd%40gmail.com&ctz=Asia%2FJakarta&mode=MONTH'
@@ -81,7 +89,7 @@ const calendarSrc =
 
       <div class="news-slider">
         <RouterLink
-          v-for="article in articles"
+          v-for="article in news"
           :key="article.slug"
           class="news-card"
           :to="`/news/${article.slug}`"

@@ -1,17 +1,32 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { getArticle, relatedArticles } from '@/data/news'
+import { fetchNewsDetail } from '@/lib/news'
+import type { NewsArticle } from '@/data/news'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))
-const article = computed(() => getArticle(slug.value))
-const related = computed(() => (article.value ? relatedArticles(article.value.slug, 6) : []))
+
+const article = ref<NewsArticle | null>(null)
+const related = ref<NewsArticle[]>([])
+const loading = ref(true)
+
+async function load() {
+  loading.value = true
+  const res = await fetchNewsDetail(slug.value)
+  article.value = res?.article ?? null
+  related.value = res?.related ?? []
+  loading.value = false
+}
+
+watch(slug, load, { immediate: true })
 </script>
 
 <template>
   <main class="detail page">
-    <div v-if="article" class="container">
+    <div v-if="loading" class="container detail__loading">Memuat berita…</div>
+
+    <div v-else-if="article" class="container">
       <nav class="detail__crumb">
         <RouterLink to="/">Home</RouterLink>
         <span>›</span>
@@ -108,14 +123,15 @@ const related = computed(() => (article.value ? relatedArticles(article.value.sl
   border-radius: 20px;
   overflow: hidden;
   border: 1px solid var(--line);
-  aspect-ratio: 16 / 9;
+  background: var(--surface-2);
   margin-bottom: 28px;
 }
 
 .detail__media img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
 }
 
 .detail__head h1 {
