@@ -1,4 +1,5 @@
 import { apiGet } from './api'
+import { assetUrl } from './asset'
 import {
   articles as staticArticles,
   getArticle as staticGetArticle,
@@ -51,7 +52,7 @@ function normalize(item: ApiNewsItem): NewsArticle {
     title: item.title,
     date: formatNewsDate(item.publishedAt),
     tag: item.tag?.label ?? 'Berita',
-    image: item.coverUrl || FALLBACK_IMAGE,
+    image: item.coverUrl ? assetUrl(item.coverUrl) : FALLBACK_IMAGE,
     excerpt: item.excerpt ?? '',
     body: (item.paragraphs ?? []).map((p) => p.body),
   }

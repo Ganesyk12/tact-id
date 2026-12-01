@@ -1,0 +1,10 @@
+# Cloudflare Pages — cache aset statis (gambar/pdf).
+# Halaman HTML tidak di-cache lama supaya deploy baru langsung kelihatan.
+/images/*
+  Cache-Control: public, max-age=31536000, immutable
+/pdf/*
+  Cache-Control: public, max-age=31536000, immutable
+/video/*
+  Cache-Control: public, max-age=31536000, immutable
+/audio/*
+  Cache-Control: public, max-age=31536000, immutable

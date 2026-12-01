@@ -1,0 +1,4 @@
+# Cloudflare Pages — SPA fallback untuk vue-router (history mode).
+# Tanpa baris ini, buka/refresh URL dalam seperti /news/<slug> atau
+# /admin-dash/dashboard akan 404.
+/*    /index.html   200

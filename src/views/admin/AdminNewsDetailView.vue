@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { adminNewsApi, type AdminNewsPost } from '@/lib/adminAuth'
+import { assetUrl } from '@/lib/asset'
 import { formatNewsDate } from '@/lib/news'
 
 const route = useRoute()
@@ -80,7 +81,7 @@ watch(id, load, { immediate: true })
     <template v-else-if="post">
       <div class="col-lg-8">
         <div class="card">
-          <img v-if="post.coverUrl" :src="post.coverUrl" alt="" class="cover" />
+          <img v-if="post.coverUrl" :src="assetUrl(post.coverUrl)" alt="" class="cover" />
           <div class="card-body">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
               <span v-if="post.tag" class="badge bg-light-primary">{{ post.tag.label }}</span>

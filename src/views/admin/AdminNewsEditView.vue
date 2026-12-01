@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { adminNewsApi, type NewsTag } from '@/lib/adminAuth'
+import { assetUrl } from '@/lib/asset'
 
 const route = useRoute()
 const router = useRouter()
@@ -222,7 +223,7 @@ onMounted(async () => {
           </div>
           <div v-if="form.coverUrl">
             <label class="form-label">Preview cover</label>
-            <img :src="form.coverUrl" alt="cover" class="img-fluid rounded border" />
+            <img :src="assetUrl(form.coverUrl)" alt="cover" class="img-fluid rounded border" />
           </div>
         </div>
       </div>
