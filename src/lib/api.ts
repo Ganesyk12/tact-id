@@ -1,18 +1,32 @@
 /**
  * Base URL API.
  *
- * - Kosong            -> '/api' (proxy dev Vite / same-origin)
- * - Tanpa skema       -> otomatis pakai https:// (mis. "api.tact.id")
- * - Dengan skema      -> dipakai apa adanya
- * - Boleh berisi path -> mis. "https://api.tact.id/v1"
+ * Backend (be-vue) selalu men-mount router-nya di prefix `/api`, jadi:
+ * - kosong                  -> '/api' (proxy dev Vite / same-origin)
+ * - tanpa skema             -> otomatis pakai https:// (mis. "api.tact.id")
+ * - domain tanpa path       -> path '/api' otomatis ditambahkan
+ *                              ("https://api.tact.id" -> ".../api")
+ * - path sendiri            -> dipakai apa adanya
+ *                              ("https://api.tact.id/v1")
  */
 function resolveApiBase(raw: string | undefined): string {
   const value = (raw ?? '').trim()
   if (!value) return '/api'
+
   // Path relatif (mis. "/api") → dipakai apa adanya (proxy / same-origin).
   if (value.startsWith('/')) return value.replace(/\/+$/, '') || '/api'
+
   const withScheme = /^https?:\/\//i.test(value) ? value : `https://${value}`
-  return withScheme.replace(/\/+$/, '')
+  const trimmed = withScheme.replace(/\/+$/, '')
+
+  // Domain polos tanpa path -> tambahkan prefix '/api'.
+  try {
+    const url = new URL(trimmed)
+    if (url.pathname === '' || url.pathname === '/') return `${trimmed}/api`
+  } catch {
+    /* bukan URL valid, pakai apa adanya */
+  }
+  return trimmed
 }
 
 const rawBase = import.meta.env.VITE_API_URL as string | undefined

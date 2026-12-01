@@ -37,3 +37,10 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Berry Admin (template admin) — foldernya bernama "dist" tapi BUKAN build output
+# Vite. Harus tetap ikut ke repo karena di-deploy sebagai aset statis.
+# Tanpa baris ini, .gitignore di atas ("dist") mengabaikan SEMUA folder "dist",
+# termasuk public/berry-admin/dist → CSS admin hilang di Cloudflare Pages.
+!public/berry-admin/dist/
+!public/berry-admin/dist/**
