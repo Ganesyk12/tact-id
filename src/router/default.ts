@@ -38,6 +38,12 @@ const defaultRoutes: RouteRecordRaw[] = [
     component: () => import('../views/CornerView.vue'),
     meta: { title: 'Corner' },
   },
+  {
+    path: '/schedule',
+    name: 'schedule',
+    component: () => import('../views/ScheduleView.vue'),
+    meta: { title: 'Schedule' },
+  },
   ...gameRoutes,
   ...legacyGameRoutes,
   ...errorRoutes,

@@ -1,0 +1,118 @@
+const rawBase = import.meta.env.VITE_API_URL as string | undefined
+const BASE = (rawBase?.replace(/\/+$/, '') || '/api').trim()
+
+export type RekapSong = { id: number; title: string; role: string }
+export type RekapMember = { id: number; name: string }
+export type RekapSetlist = { id: number; title: string } | null
+export type RekapArchiveItem = { key: string; label: string; fileUrl: string }
+
+export type RekapPerformance = {
+  id: number
+  section: string | null
+  name: string | null
+  stageType: string | null
+  performedAt: string | null
+  endDate: string | null
+  location: string | null
+  channel: string | null
+  note: string | null
+  sortOrder: number
+  setlist: RekapSetlist
+  setlistLabel: string | null
+  songs: RekapSong[]
+  members: RekapMember[]
+}
+
+export type RekapCategoryBase = {
+  id: number
+  key: string
+  label: string
+  description: string | null
+  sourcePdf: string | null
+  archive: RekapArchiveItem[]
+}
+
+export type RekapSectionMeta = { key: string; label: string; total: number }
+
+// GET /api/rekap (daftar kategori)
+export type RekapCategory = RekapCategoryBase & {
+  total: number
+  sections: { key: string; label: string }[]
+}
+
+// GET /api/rekap/:key (meta kategori + section tanpa baris)
+export type RekapCategoryMeta = {
+  category: RekapCategoryBase
+  total: number
+  sections: RekapSectionMeta[]
+}
+
+// GET /api/rekap/:key?section= (satu section, terpaginasi)
+export type RekapSectionPage = {
+  category: RekapCategoryBase
+  section: RekapSectionMeta
+  items: RekapPerformance[]
+  meta: { total: number; page: number; limit: number; totalPages: number }
+}
+
+export async function apiGet<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE}${path}`)
+  if (!res.ok) throw new Error(`API ${res.status} ${res.statusText}`)
+  return (await res.json()) as T
+}
+
+export async function getRekapCategories(): Promise<RekapCategory[]> {
+  const data = await apiGet<{ categories: RekapCategory[] }>('/rekap')
+  return data.categories
+}
+
+export async function getRekapCategory(key: string): Promise<RekapCategoryMeta> {
+  return apiGet<RekapCategoryMeta>(`/rekap/${encodeURIComponent(key)}`)
+}
+
+export async function getRekapSection(
+  key: string,
+  section: string,
+  page = 1,
+  limit = 25,
+): Promise<RekapSectionPage> {
+  const params = new URLSearchParams({ section, page: String(page), limit: String(limit) })
+  return apiGet<RekapSectionPage>(`/rekap/${encodeURIComponent(key)}?${params}`)
+}
+
+// ---- Schedule ----
+export type ScheduleYear = { year: number; count: number }
+
+export type ScheduleEvent = {
+  id: number
+  category: string
+  categoryLabel: string
+  section: string | null
+  date: string | null
+  endDate: string | null
+  title: string
+  subtitle: string
+  location: string | null
+  channel: string | null
+  setlist: RekapSetlist
+  songs: string[]
+  memberCount: number
+}
+
+export async function getScheduleYears(): Promise<ScheduleYear[]> {
+  const data = await apiGet<{ years: ScheduleYear[] }>('/schedule/years')
+  return data.years
+}
+
+export async function getSchedule(
+  year: number,
+  month: number,
+  category?: string,
+): Promise<ScheduleEvent[]> {
+  const params = new URLSearchParams({ year: String(year), month: String(month) })
+  if (category) params.set('category', category)
+  const data = await apiGet<{ year: number; month: number; events: ScheduleEvent[] }>(
+    `/schedule?${params}`,
+  )
+  return data.events
+}

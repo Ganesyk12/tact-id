@@ -24,6 +24,13 @@ export default defineConfig({
     host: true,
     port: 5173,
     strictPort: true,
+    proxy: {
+      // API dev: teruskan /api ke server Express (be-vue)
+      '/api': {
+        target: process.env.VITE_API_PROXY || 'http://localhost:4000',
+        changeOrigin: true,
+      },
+    },
   },
   preview: {
     host: true,

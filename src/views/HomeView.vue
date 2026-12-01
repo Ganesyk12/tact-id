@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import heroVideo from '@/assets/video/trishahero.mp4'
 import CountdownTimer from '@/components/CountdownTimer.vue'
@@ -7,13 +6,7 @@ import GallerySection from '@/components/GallerySection.vue'
 import MessageWall from '@/components/MessageWall.vue'
 import { articles } from '@/data/news'
 import { profile } from '@/data/profile'
-import { archivePdfs } from '@/data/corner'
 import { site } from '@/data/site'
-
-const activeArchive = ref('show')
-const archiveSrc = computed(
-  () => archivePdfs.find((p) => p.key === activeArchive.value)?.file ?? archivePdfs[0]!.file,
-)
 
 const calendarSrc =
   'https://calendar.google.com/calendar/embed?src=trishalandd%40gmail.com&ctz=Asia%2FJakarta&mode=MONTH'
@@ -121,32 +114,6 @@ const calendarSrc =
         <h2 class="section-title">Ulang Tahun Trisha 🎂</h2>
         <p class="countdown-section__sub">Hitung mundur menuju 16 Februari 2027</p>
         <CountdownTimer target="2027-02-16T00:00:00+07:00" />
-      </div>
-    </section>
-
-    <!-- ================= ARCHIVE ================= -->
-    <section class="section container">
-      <header class="section-head">
-        <p class="eyebrow">Archive</p>
-        <h2 class="section-title">Trisha <span>Archive</span></h2>
-      </header>
-
-      <div class="archive">
-        <div class="archive__tabs">
-          <button
-            v-for="pdf in archivePdfs"
-            :key="pdf.key"
-            class="archive__tab"
-            :class="{ 'is-active': activeArchive === pdf.key }"
-            @click="activeArchive = pdf.key"
-          >
-            {{ pdf.label }}
-          </button>
-        </div>
-
-        <div class="archive__frame">
-          <iframe :src="archiveSrc" :title="`Arsip ${activeArchive}`" loading="lazy" />
-        </div>
       </div>
     </section>
 
@@ -519,45 +486,7 @@ const calendarSrc =
 
 /* ---------- Archive ---------- */
 
-.archive__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.archive__tab {
-  padding: 10px 22px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
-  transition:
-    background 0.25s ease,
-    color 0.25s ease;
-}
-
-.archive__tab.is-active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-}
-
-.archive__frame {
-  border-radius: 18px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.archive__frame iframe {
-  display: block;
-  width: 100%;
-  height: 540px;
-  border: 0;
-}
+/* Data rekap dirender oleh komponen RekapArchive. */
 
 /* ---------- Schedule ---------- */
 
@@ -670,10 +599,6 @@ const calendarSrc =
   .about-teaser__bio {
     padding: 10px 12px;
     font-size: 13px;
-  }
-
-  .archive__frame iframe {
-    height: 380px;
   }
 
   .schedule iframe {

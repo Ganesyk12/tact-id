@@ -13,6 +13,7 @@ export const nav = [
   { label: 'News', to: '/news' },
   { label: 'About', to: '/about' },
   { label: 'Corner', to: '/corner' },
+  { label: 'Schedule', to: '/schedule' },
 ]
 
 export const socials = [

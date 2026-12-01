@@ -62,7 +62,7 @@ export const profile = {
   rekap: {
     stats: [
       { label: 'Show', value: 110 },
-      { label: 'Setlist', value: 6 },
+      { label: 'Setlist', value: 7 },
       { label: 'Unit Songs', value: 13 },
     ],
     cards: [
@@ -129,6 +129,16 @@ export const profile = {
           ['Shonichi', '25 April 2026'],
           ['Unit Song', 'Hatsukoi Dorobou'],
           ['Show', '1 kali'],
+        ],
+      },
+      {
+        front: '19 kali\nRenai Kinshi Jourei',
+        image: '/images/renai-kinshi-jourei.jpg',
+        title: 'Renai Kinshi Jourei',
+        details: [
+          ['Shonichi', '25 Januari 2024'],
+          ['Unit Song', 'Squall No Aida ni, Manatsu Christmas Rose'],
+          ['Show', '19 kali'],
         ],
       },
     ],

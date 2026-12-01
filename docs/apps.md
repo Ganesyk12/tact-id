@@ -21,6 +21,7 @@ Definisi rute ada di `src/router/default.ts`, dengan rute game di `src/router/ga
 | `/news/:slug` | news-detail | `views/NewsDetailView.vue` |
 | `/about` | about | `views/AboutView.vue` |
 | `/corner` | corner | `views/CornerView.vue` |
+| `/schedule` | schedule | `views/ScheduleView.vue` |
 | `/game/sapiterbang` | game-sapiterbang | `views/game/SapiterbangGame.vue` |
 | `/game/balon` | game-balon | `views/game/BalonGame.vue` |
 | `/game/trishasorter` | game-trishasorter | `views/game/TrishasorterGame.vue` |
@@ -43,9 +44,10 @@ src/
 │   ├── main.css            # token tema (--bg, --ink, --accent, --tag-*, dst)
 │   └── games/*.css         # CSS game, auto-scope ke root class .g-<game>
 ├── components/             # SiteFooter, CountdownTimer, GallerySection,
-│                           # MessageWall, TimelineWheel, TrishaBot
+│                           # MessageWall, TimelineWheel, TrishaBot, RekapArchive
 ├── data/                   # konten: site, profile, news, corner, timeline, bot
 ├── games/*.ts              # logika game (auto-generated, di-instrumentasi)
+├── lib/api.ts              # helper fetch API (VITE_API_URL / proxy dev)
 ├── router/                 # index.ts (router + judul), default.ts, game.ts, error.ts
 └── views/
     ├── HomeView.vue, NewsView.vue, NewsDetailView.vue,
@@ -83,6 +85,29 @@ Semua konten statis ada di `src/data/`:
 - `timeline.ts` — 18 event timeline + warna wheel.
 - `corner.ts` — daftar game, TrishaTube, TrishaBook.
 - `bot.ts` — basis pengetahuan TrishaBot.
+
+### Rekap & Schedule dari API
+
+Seksi rekap dipindah dari Home ke **halaman Schedule** (`/schedule`, `views/ScheduleView.vue`),
+berlajur dua ala situs JYPE: kolom kiri judul + legenda kategori, kolom kanan
+pemilih tahun, strip bulan (JAN–DEC), kalender bulanan, dan daftar kegiatan
+bulan terpilih. Di bawahnya ada komponen `RekapArchive.vue` dengan tabel detail.
+
+Endpoint backend:
+
+- `GET /api/rekap` → tab kategori (Show, Live, Off Air, Konser) + jumlah.
+- `GET /api/rekap/:key` → meta kategori + daftar sub-bagian.
+- `GET /api/rekap/:key?section=&page=&limit=` → baris satu sub-bagian, terpaginasi (default 25).
+- `GET /api/schedule/years` → tahun yang punya data + jumlah.
+- `GET /api/schedule?year=&month=&category=` → kegiatan pada satu bulan.
+
+Basis URL dari `VITE_API_URL` (lihat `.env.example`); bila kosong dipakai `/api`
+yang diproksi oleh Vite ke `http://localhost:4000` saat `bun run dev`.
+Data master (PDF → database) dijelaskan di `be-vue/README.md`.
+
+Basis URL dari `VITE_API_URL` (lihat `.env.example`); bila kosong dipakai `/api`
+yang diproksi oleh Vite ke `http://localhost:4000` saat `bun run dev`.
+Data master (PDF → database) dijelaskan di `be-vue/README.md`.
 
 ## Tema
 
