@@ -1,0 +1,589 @@
+/* Auto-generated from trishasorter.html — semua selector di-scope ke .g-trishasorter */
+.g-trishasorter * {
+ margin: 0; padding: 0; box-sizing: border-box; 
+}
+.g-trishasorter,
+.g-trishasorter {
+ height: 100%; scroll-behavior: smooth; 
+}
+.g-trishasorter {
+
+      font-family: "Poppins", sans-serif;
+      background: #ffe4ec;
+      color: #000;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-top: 60px;
+      overflow-x: hidden;
+    
+}
+.g-trishasorter header {
+
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+
+      width: calc(100% - 30px);
+      max-width: 1200px;
+
+      top: 0;
+      height: 60px;
+      padding: 0 20px;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      z-index: 1000;
+      transition: all 0.35s ease;
+    
+}
+.g-trishasorter header.top {
+
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+      width: 100%;
+    
+}
+.g-trishasorter header.floating {
+
+      top: 12px;
+      background: rgba(173, 216, 230, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    
+}
+.g-trishasorter .logo {
+
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    
+}
+.g-trishasorter .logo-img {
+ width: 55px; height: auto; 
+}
+.g-trishasorter .logo-text {
+ line-height: 1.2; 
+}
+.g-trishasorter .logo-main {
+ font-size: 22px; font-weight: 600; color: #004080; 
+}
+.g-trishasorter .logo-sub {
+ font-size: 12px; color: #333; 
+}
+.g-trishasorter .mobile-logo {
+
+      display: none;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    
+}
+.g-trishasorter .mobile-logo img {
+ width: 150px; height: auto; 
+}
+.g-trishasorter nav ul {
+ list-style: none; display: flex; gap: 25px; 
+}
+.g-trishasorter nav ul li a {
+
+      text-decoration: none; color: #000; font-weight: 400; transition: 0.3s;
+    
+}
+.g-trishasorter nav ul li a:hover {
+ color: #004080; 
+}
+.g-trishasorter .hamburger {
+ display: none; flex-direction: column; cursor: pointer; gap: 5px; 
+}
+.g-trishasorter .hamburger span {
+ width: 25px; height: 3px; background: #000; border-radius: 5px; 
+}
+.g-trishasorter .hamburger.active span:nth-child(1) {
+ transform: rotate(45deg) translateY(8px); 
+}
+.g-trishasorter .hamburger.active span:nth-child(2) {
+ opacity: 0; 
+}
+.g-trishasorter .hamburger.active span:nth-child(3) {
+ transform: rotate(-45deg) translateY(-8px); 
+}
+@media (max-width: 768px) {
+.g-trishasorter .logo {
+ display: none; 
+}
+.g-trishasorter .mobile-logo {
+ display: block; 
+}
+.g-trishasorter nav ul {
+
+        display: none;
+        position: absolute;
+        top: 60px; right: 20px;
+        background: #add8e6;
+        flex-direction: column;
+        gap: 15px;
+        padding: 20px;
+        border-radius: 10px;
+      
+}
+.g-trishasorter nav ul.active {
+ display: flex; 
+}
+.g-trishasorter .hamburger {
+ display: flex; 
+}
+
+    
+}
+.g-trishasorter main {
+
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 60px 20px 120px;
+    
+}
+.g-trishasorter .game-box {
+
+      background: #fff;
+      border-radius: 25px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      padding: 80px 150px;
+      width: 100%;
+      max-width: 1200px;
+      text-align: center;
+    
+}
+.g-trishasorter h1 {
+ color: #d6336c; font-size: 2.5rem; margin-bottom: 10px; 
+}
+.g-trishasorter p {
+ color: #444; font-size: 1.2rem; margin-bottom: 20px; 
+}
+.g-trishasorter #filter-section,
+.g-trishasorter #sorter-section,
+.g-trishasorter #result-section {
+
+      width: 100%;
+    
+}
+.g-trishasorter .custom-select {
+
+      display: inline-block;
+      margin: 10px;
+      padding: 16px;
+      border-radius: 8px;
+      border: 2px solid #ff6fa5;
+      font-size: 1rem;
+      width: 260px;
+      background: white;
+      color: #333;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg fill='gray' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 20px;
+    
+}
+.g-trishasorter .switch {
+ display: inline-flex; align-items: center; margin-top: 10px; cursor: pointer; font-size: 1rem; 
+}
+.g-trishasorter .switch input {
+ display: none; 
+}
+.g-trishasorter .slider {
+
+      width: 50px; height: 26px; background: #ccc; border-radius: 20px; margin-right: 10px; position: relative;
+    
+}
+.g-trishasorter .slider::before {
+
+      content: ""; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%;
+      top: 3px; left: 3px; transition: transform 0.3s;
+    
+}
+.g-trishasorter input:checked + .slider {
+ background: #ff6fa5; 
+}
+.g-trishasorter input:checked + .slider::before {
+ transform: translateX(24px); 
+}
+.g-trishasorter button {
+
+      margin-top: 20px;
+      padding: 14px 30px;
+      font-size: 1.1rem;
+      border: none;
+      background: #ff6fa5;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+    
+}
+.g-trishasorter button:disabled {
+ background: #ccc; cursor: not-allowed; 
+}
+.g-trishasorter button:hover:not(:disabled) {
+ background: #e05285; 
+}
+.g-trishasorter #sorter-section {
+ display: none; 
+}
+.g-trishasorter .sort-container {
+
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  gap: 40px; 
+  margin: 40px 0;
+
+}
+.g-trishasorter .card {
+
+  background: white; 
+  padding: 12px; 
+  border-radius: 12px; 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  width: 220px; 
+  cursor: pointer; 
+  transition: transform 0.2s;
+  position: relative;
+
+}
+.g-trishasorter .card:hover {
+ transform: scale(1.05); 
+}
+.g-trishasorter .card img {
+ width: 100%; border-radius: 8px; 
+}
+.g-trishasorter .or-text {
+ 
+  font-size: 24px; 
+  font-weight: bold; 
+  color: #d6336c; 
+  align-self: center; 
+
+}
+.g-trishasorter .tie-btn {
+
+  display: inline-block; 
+  margin: 15px auto; 
+  padding: 14px 40px; 
+  font-size: 20px; 
+  border: none;
+  border-radius: 25px; 
+  background: #ff4d6d; 
+  color: white; 
+  cursor: pointer;
+
+}
+.g-trishasorter .tie-btn:hover {
+ background: #e63956; 
+}
+.g-trishasorter .progress-container {
+ 
+  width: 80%; 
+  margin: 20px auto; 
+  text-align: left; 
+
+}
+.g-trishasorter .progress-label {
+ 
+  font-weight: bold; 
+  margin-bottom: 5px; 
+
+}
+.g-trishasorter .progress-bar {
+ 
+  width: 100%; 
+  background: #f5b5c5; 
+  border-radius: 10px; 
+  overflow: hidden; 
+
+}
+.g-trishasorter .progress {
+ 
+  height: 14px; 
+  background: #ff6fa5; 
+  width: 0%; 
+  transition: width 0.3s; 
+
+}
+.g-trishasorter .category-label {
+
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  border-radius: 8px;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+
+}
+.g-trishasorter .category-label.mng {
+ background: #ff80ab; 
+}
+.g-trishasorter .category-label.off {
+ background: #82b1ff; 
+}
+.g-trishasorter .category-label.onair {
+ background: #4db6ac; 
+}
+.g-trishasorter .category-label.trishelca {
+ background: #ffd54f; color:#333; 
+}
+.g-trishasorter .category-label.other {
+ background: #ba68c8; 
+}
+.g-trishasorter #result-section {
+ display: none; 
+}
+.g-trishasorter #filter-info {
+ margin-bottom: 20px; font-size: 1.1rem; 
+}
+.g-trishasorter .ranking-top3 {
+
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 30px 0 50px;
+      flex-wrap: wrap;
+    
+}
+.g-trishasorter .top3-item {
+
+      background: white;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 200px;
+      text-align: center;
+      position: relative;
+    
+}
+.g-trishasorter .top3-rank {
+
+      font-weight: bold;
+      color: white;
+      background: #ff6fa5;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+    
+}
+.g-trishasorter .top3-item img {
+ width: 100%; border-radius: 8px; 
+}
+.g-trishasorter .ranking-others {
+
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 15px;
+      justify-items: center;
+    
+}
+.g-trishasorter .other-item {
+
+      background: white;
+      border-radius: 8px;
+      padding: 8px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      width: 120px;
+      text-align: center;
+    
+}
+.g-trishasorter .other-item img {
+ width: 100%; border-radius: 6px; 
+}
+.g-trishasorter .restart-btn {
+
+      margin-top: 40px;
+      padding: 14px 30px;
+      font-size: 1.1rem;
+      border: none;
+      background: #ff6fa5;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+    
+}
+.g-trishasorter .result-footer {
+
+      margin-top: 30px;
+      font-size: 0.9rem;
+      color: #555;
+    
+}
+.g-trishasorter .result-footer a {
+ color: #d6336c; text-decoration: underline; 
+}
+.g-trishasorter footer {
+
+      background: #004080;
+      color: white;
+      padding: 50px 20px 20px;
+      margin-top: auto;
+      text-align: left;
+    
+}
+.g-trishasorter .footer-container {
+
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      max-width: 1200px; margin: 0 auto; gap: 30px;
+    
+}
+.g-trishasorter .footer-column {
+ flex: 1; min-width: 200px; 
+}
+.g-trishasorter .footer-column h3 {
+ font-size: 1.1rem; margin-bottom: 15px; color: #ffdd57; 
+}
+.g-trishasorter .footer-column ul {
+ list-style: none; 
+}
+.g-trishasorter .footer-column ul li {
+ margin-bottom: 10px; 
+}
+.g-trishasorter .footer-column a {
+ color: white; text-decoration: none; 
+}
+.g-trishasorter .footer-column a:hover {
+ color: #ffdd57; 
+}
+.g-trishasorter .footer-bottom {
+
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding-top: 15px;
+    
+}
+.g-trishasorter footer {
+
+      background: #004080;
+      color: white;
+      padding: 50px 20px 20px;
+      margin-top: auto;
+      text-align: left;
+    
+}
+.g-trishasorter .footer-container {
+
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      max-width: 1200px; margin: 0 auto; gap: 30px;
+    
+}
+.g-trishasorter .footer-column {
+ flex: 1; min-width: 200px; 
+}
+.g-trishasorter .footer-column h3 {
+ font-size: 1.1rem; margin-bottom: 15px; color: #ffdd57; 
+}
+.g-trishasorter .footer-column ul {
+ list-style: none; 
+}
+.g-trishasorter .footer-column ul li {
+ margin-bottom: 10px; 
+}
+.g-trishasorter .footer-column a {
+ color: white; text-decoration: none; 
+}
+.g-trishasorter .footer-column a:hover {
+ color: #ffdd57; 
+}
+.g-trishasorter .footer-bottom {
+
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding-top: 15px;
+    
+}
+.g-trishasorter .sort-title {
+
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #d6336c;
+  margin-bottom: 20px;
+
+}
+.g-trishasorter #filter-info {
+
+  text-align: center;
+
+}
+.g-trishasorter .result-footer {
+
+  text-align: center;
+  margin-top: 40px;
+  font-size: 0.95rem;
+  color: #555;
+
+}
+.g-trishasorter #ranking-top3,
+.g-trishasorter #ranking-others {
+
+  text-align: center;
+
+}
+@media (max-width: 768px) {
+.g-trishasorter .sort-container {
+
+    flex-direction: column;
+    gap: 20px;
+  
+}
+.g-trishasorter .card {
+
+    width: 80vw; 
+    max-width: 320px;
+  
+}
+.g-trishasorter .card img {
+
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  
+}
+.g-trishasorter .or-text {
+
+    font-size: 1.5rem;
+  
+}
+.g-trishasorter .tie-btn,
+.g-trishasorter .undo-btn {
+
+    font-size: 1rem;
+    padding: 12px 25px;
+  
+}
+.g-trishasorter .progress-container {
+
+    width: 90%;
+  
+}
+
+
+}
+
+  

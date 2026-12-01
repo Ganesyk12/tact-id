@@ -1,0 +1,454 @@
+/* Auto-generated from lukisantrisha.html — semua selector di-scope ke .g-lukisantrisha */
+.g-lukisantrisha * {
+ margin: 0; padding: 0; box-sizing: border-box; 
+}
+.g-lukisantrisha,
+.g-lukisantrisha {
+ height: 100%; width: 100%; 
+}
+.g-lukisantrisha {
+
+      font-family: "Poppins", sans-serif;
+      color: #000;
+      background: #add8e6;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    
+}
+.g-lukisantrisha main {
+ flex: 1; width: 100%; display: flex; justify-content: center; align-items: center; flex-direction: column; padding-top: 80px; padding-bottom: 80px; 
+}
+.g-lukisantrisha header {
+
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+
+      width: calc(100% - 30px);
+      max-width: 1200px;
+
+      top: 0;
+      height: 60px;
+      padding: 0 20px;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      z-index: 1000;
+      transition: all 0.35s ease;
+    
+}
+.g-lukisantrisha header.top {
+
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+      width: 100%;
+    
+}
+.g-lukisantrisha header.floating {
+
+      top: 12px;
+      background: rgba(173, 216, 230, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    
+}
+.g-lukisantrisha .logo {
+
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    
+}
+.g-lukisantrisha .logo-img {
+ width: 55px; height: auto; object-fit: contain; 
+}
+.g-lukisantrisha .logo-text {
+ display: flex; flex-direction: column; line-height: 1.2; 
+}
+.g-lukisantrisha .logo-main {
+ font-size: 22px; font-weight: 600; color: #004080; 
+}
+.g-lukisantrisha .logo-sub {
+ font-size: 12px; color: #333; 
+}
+.g-lukisantrisha .mobile-logo {
+ display: none; position: absolute; left: 50%; transform: translateX(-50%); 
+}
+.g-lukisantrisha .mobile-logo img {
+ width: 150px; height: auto; object-fit: contain; 
+}
+.g-lukisantrisha nav ul {
+ list-style: none; display: flex; gap: 25px; 
+}
+.g-lukisantrisha nav ul li a {
+ text-decoration: none; color: #000; font-weight: 400; transition: 0.3s; 
+}
+.g-lukisantrisha nav ul li a:hover {
+ color: #004080; 
+}
+.g-lukisantrisha .hamburger {
+ display: none; flex-direction: column; cursor: pointer; gap: 5px; 
+}
+.g-lukisantrisha .hamburger span {
+
+      width: 25px; height: 3px; background: #000; border-radius: 5px;
+      transition: all 0.3s ease;
+    
+}
+.g-lukisantrisha .hamburger.active span:nth-child(1) {
+ transform: rotate(45deg) translateY(8px); 
+}
+.g-lukisantrisha .hamburger.active span:nth-child(2) {
+ opacity: 0; 
+}
+.g-lukisantrisha .hamburger.active span:nth-child(3) {
+ transform: rotate(-45deg) translateY(-8px); 
+}
+@media (max-width: 768px) {
+.g-lukisantrisha .logo {
+ display: none; 
+}
+.g-lukisantrisha .mobile-logo {
+ display: block; 
+}
+.g-lukisantrisha nav ul {
+
+        display: none;
+        position: absolute; top: 60px; right: 20px;
+        background: #add8e6;
+        flex-direction: column; gap: 15px;
+        padding: 20px; border-radius: 10px;
+      
+}
+.g-lukisantrisha nav ul.active {
+ display: flex; 
+}
+.g-lukisantrisha .hamburger {
+ display: flex; 
+}
+
+    
+}
+.g-lukisantrisha .intro-screen,
+.g-lukisantrisha .game-box {
+
+  background: rgba(255,255,255,0.9);
+  color: #000;
+  border-radius: 20px;
+  padding: 50px;                
+  max-width: 650px;             
+  width: 90%;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  animation: fadeIn 0.8s ease;
+
+}
+.g-lukisantrisha .intro-screen img {
+
+  width: 200px;                 
+  border-radius: 10px;
+  margin: 20px 0;               
+
+}
+.g-lukisantrisha .speech {
+
+  position: absolute;
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+  border-radius: 20px;
+  padding: 10px 15px;
+  font-weight: 500;
+  max-width: 200px;
+  font-size: 0.9em;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2); 
+
+}
+.g-lukisantrisha .speech.left {
+
+  top: 16%;     
+  left: 25px;   
+
+}
+.g-lukisantrisha .speech.right {
+
+  bottom: 200px; 
+  right: 47px;
+
+}
+.g-lukisantrisha button {
+
+  border: none;
+  border-radius: 10px;
+  padding: 12px 25px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: 0.3s;
+
+}
+.g-lukisantrisha #introStartBtn,
+.g-lukisantrisha #startBtn {
+
+  background: #004080;
+  color: #fff;
+
+}
+.g-lukisantrisha #introStartBtn {
+
+  margin-top: 25px;
+  position: relative;
+  bottom: 65px;   
+  left: 76px;     
+
+}
+.g-lukisantrisha #introStartBtn:hover,
+.g-lukisantrisha #startBtn:hover {
+
+  background: #007acc;
+
+}
+.g-lukisantrisha .options button {
+
+  display: block;
+  background: #00aaff;
+  color: #fff;
+  margin: 10px auto;
+  padding: 12px 20px;
+  width: 80%;
+
+}
+.g-lukisantrisha .options button:hover {
+
+  background: #007acc;
+
+}
+.g-lukisantrisha h1 {
+
+  color: #004080;
+  font-size: 1.8em;
+  margin-bottom: 15px;
+
+}
+.g-lukisantrisha #result {
+
+  font-size: 1.3em;
+  color: #004080;
+  margin-top: 25px;
+  font-weight: bold;
+
+}
+.g-lukisantrisha .hidden {
+ display: none; 
+}
+@keyframes fadeIn {
+
+  from {opacity: 0; transform: translateY(20px);}
+  to {opacity: 1; transform: translateY(0);}
+
+}
+@media (max-width: 768px) {
+.g-lukisantrisha .intro-screen {
+
+    max-width: 90%;
+    padding: 30px;
+  
+}
+.g-lukisantrisha .speech {
+
+    position: static;           
+    display: block;
+    margin: 10px auto;
+    max-width: 90%;
+    text-align: center;
+  
+}
+.g-lukisantrisha .speech.left,
+.g-lukisantrisha .speech.right {
+
+    top: auto;
+    bottom: auto;
+    left: auto;
+    right: auto;
+  
+}
+.g-lukisantrisha .intro-screen img {
+
+    width: 160px;
+    margin: 15px auto;
+  
+}
+.g-lukisantrisha #introStartBtn {
+
+    position: static;           
+    margin: 20px auto 0 auto;   
+    display: block;
+    bottom: auto;
+    left: auto;
+  
+}
+.g-lukisantrisha #introStartBtn,
+.g-lukisantrisha .speech,
+.g-lukisantrisha .intro-screen img {
+
+    animation: fadeIn 0.6s ease;
+  
+}
+
+
+}
+.g-lukisantrisha .question-container {
+
+  display: flex;
+  align-items: center;     
+  justify-content: center;
+  gap: 40px;               
+  margin-bottom: 20px;
+
+}
+.g-lukisantrisha .question-img {
+
+  width: 180px;
+  border-radius: 15px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  flex-shrink: 0;
+
+}
+.g-lukisantrisha .question-content {
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+  flex: 1;
+
+}
+.g-lukisantrisha #question {
+
+  font-size: 1.1em;
+  color: #003366;
+  font-weight: 500;
+  margin-bottom: 15px;
+
+}
+@media (max-width: 768px) {
+.g-lukisantrisha .question-container {
+
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+  
+}
+.g-lukisantrisha .question-img {
+
+    width: 180px;
+  
+}
+.g-lukisantrisha .question-content {
+
+    text-align: center;
+  
+}
+.g-lukisantrisha #question {
+
+    font-size: 1em;
+  
+}
+
+
+}
+.g-lukisantrisha #playAgainContainer {
+
+  text-align: center;
+  margin-top: 20px;
+
+}
+.g-lukisantrisha #playAgainBtn {
+
+  background: #004080;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 25px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: 0.3s;
+
+}
+.g-lukisantrisha #playAgainBtn:hover {
+
+  background: #007acc;
+
+}
+.g-lukisantrisha .permainan-selesai {
+
+  display: inline-block;
+  margin-left: 160px;   
+  color: #004080;
+  font-weight: 600;
+  font-style: italic;
+  font-size: 1.3em;
+  transition: all 0.3s ease;
+
+}
+@media (max-width: 768px) {
+.g-lukisantrisha .permainan-selesai {
+
+    display: block;
+    margin: 0 auto;      
+    text-align: center;
+    font-size: 1.1em;    
+  
+}
+
+
+}
+.g-lukisantrisha .footer {
+
+      background: #004080;
+      color: white;
+      padding: 50px 20px 20px;
+      width: 100%;
+    
+}
+.g-lukisantrisha .footer-container {
+
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      max-width: 1200px; margin: 0 auto; gap: 30px;
+    
+}
+.g-lukisantrisha .footer-column {
+ flex: 1; min-width: 200px; 
+}
+.g-lukisantrisha .footer-column h3 {
+ font-size: 1.2rem; margin-bottom: 15px; color: #ffdd57; 
+}
+.g-lukisantrisha .footer-column ul {
+ list-style: none; padding: 0; 
+}
+.g-lukisantrisha .footer-column ul li {
+ margin-bottom: 10px; 
+}
+.g-lukisantrisha .footer-column ul li a {
+ text-decoration: none; color: white; transition: color 0.3s; 
+}
+.g-lukisantrisha .footer-column ul li a:hover {
+ color: #ffdd57; 
+}
+.g-lukisantrisha .footer-bottom {
+
+      text-align: center; margin-top: 30px; font-size: 0.9rem;
+      border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px;
+    
+}
+
+  

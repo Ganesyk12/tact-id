@@ -1,0 +1,305 @@
+/* Auto-generated from sapiterbang.html — semua selector di-scope ke .g-sapiterbang */
+.g-sapiterbang * {
+ margin:0; padding:0; box-sizing:border-box; 
+}
+.g-sapiterbang {
+
+      font-family: "Poppins", sans-serif;
+      background:#fff;
+      color:#000;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      overflow-x:hidden;
+    
+}
+.g-sapiterbang header {
+
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+
+      width: calc(100% - 30px);
+      max-width: 1200px;
+
+      top: 0;
+      height: 60px;
+      padding: 0 20px;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      z-index: 1000;
+      transition: all 0.35s ease;
+    
+}
+.g-sapiterbang header.top {
+
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+      width: 100%;
+    
+}
+.g-sapiterbang header.floating {
+
+      top: 12px;
+      background: rgba(173, 216, 230, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    
+}
+.g-sapiterbang .logo {
+
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    
+}
+.g-sapiterbang .logo-img {
+ width: 55px; height: auto; object-fit: contain; 
+}
+.g-sapiterbang .logo-text {
+ display: flex; flex-direction: column; line-height: 1.2; 
+}
+.g-sapiterbang .logo-main {
+ font-size: 22px; font-weight: 600; color: #004080; 
+}
+.g-sapiterbang .logo-sub {
+ font-size: 12px; color: #333; 
+}
+.g-sapiterbang .mobile-logo {
+
+      display: none;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    
+}
+.g-sapiterbang .mobile-logo img {
+ width: 150px; height: auto; object-fit: contain; 
+}
+.g-sapiterbang nav ul {
+ list-style: none; display: flex; gap: 25px; 
+}
+.g-sapiterbang nav ul li a {
+
+      text-decoration: none; color: #000; font-weight: 400; transition: 0.3s;
+    
+}
+.g-sapiterbang nav ul li a:hover {
+ color: #004080; 
+}
+.g-sapiterbang .hamburger {
+ display: none; flex-direction: column; cursor: pointer; gap: 5px; transition: all 0.3s ease; 
+}
+.g-sapiterbang .hamburger span {
+ width: 25px; height: 3px; background: #000; border-radius: 5px; transition: all 0.3s ease; 
+}
+.g-sapiterbang .hamburger.active span:nth-child(1) {
+ transform: rotate(45deg) translateY(8px); 
+}
+.g-sapiterbang .hamburger.active span:nth-child(2) {
+ opacity: 0; 
+}
+.g-sapiterbang .hamburger.active span:nth-child(3) {
+ transform: rotate(-45deg) translateY(-8px); 
+}
+@media (max-width: 768px) {
+.g-sapiterbang .logo {
+ display: none; 
+}
+.g-sapiterbang .mobile-logo {
+ display: block; 
+}
+.g-sapiterbang nav ul {
+
+        display: none;
+        position: absolute;
+        top: 60px; right: 20px;
+        background: #add8e6;
+        flex-direction: column; gap: 15px;
+        padding: 20px; border-radius: 10px;
+      
+}
+.g-sapiterbang nav ul.active {
+ display: flex; 
+}
+.g-sapiterbang .hamburger {
+ display: flex; 
+}
+
+    
+}
+.g-sapiterbang main {
+
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding-top: 80px;
+      padding-bottom: 60px;
+      background: linear-gradient(180deg,#e6f8ff 0%, #ffffff 100%);
+    
+}
+.g-sapiterbang #startScreen {
+
+      width:100%;
+      max-width:1000px;
+      min-height: 70vh;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      background:#ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      margin: auto;
+    
+}
+.g-sapiterbang #startScreen h1 {
+ font-size:28px; color:#004080; margin-bottom:16px; 
+}
+.g-sapiterbang .char-select {
+ display:flex; gap:18px; flex-wrap:wrap; justify-content:center; 
+}
+.g-sapiterbang .char-select img {
+
+      width:110px; height:110px; object-fit:cover; border-radius:12px;
+      border:3px solid transparent; cursor:pointer;
+      transition: transform .15s, border-color .15s;
+    
+}
+.g-sapiterbang .char-select img:hover {
+ transform:scale(1.06); border-color:#004080; 
+}
+.g-sapiterbang .game-wrapper {
+
+      width:90vw; max-width:900px;
+      aspect-ratio: 3 / 2;
+      border:2px solid #000;
+      border-radius:10px;
+      overflow:hidden;
+      position:relative;
+      background:#bfeeff;
+      display:none;
+      margin:auto;
+    
+}
+@media (max-width:600px) {
+.g-sapiterbang #startScreen h1 {
+ font-size:22px; 
+}
+.g-sapiterbang .char-select img {
+ width:90px; height:90px; 
+}
+.g-sapiterbang main {
+ padding-top: 70px; 
+}
+
+    
+}
+.g-sapiterbang #gameCanvas {
+ width:100%; height:100%; display:block; 
+}
+.g-sapiterbang #gameOverGif,
+.g-sapiterbang #deathMessage,
+.g-sapiterbang #overlayRestart {
+
+      position:absolute; left:50%; transform:translateX(-50%);
+      z-index:20;
+    
+}
+.g-sapiterbang #gameOverGif {
+ top:10%; width:90px; display:none; pointer-events:auto; 
+}
+.g-sapiterbang #deathMessage {
+
+      top:65%;
+      transform:translate(-50%,-50%);
+      display:none;
+      font-size: clamp(16px, 2.4vw, 26px);
+      color:#fff; font-weight:700; text-align:center;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    
+}
+.g-sapiterbang #overlayRestart {
+ bottom:10%; display:none; 
+}
+.g-sapiterbang #overlayRestart button {
+
+      padding:10px 18px;
+      font-size: clamp(14px, 1.6vw, 18px);
+      background:#ff4444; color:#fff; border:none; border-radius:10px;
+      cursor:pointer;
+    
+}
+.g-sapiterbang #overlayRestart button:hover {
+ background:#cc0000; 
+}
+.g-sapiterbang .modal {
+ display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); align-items:center; justify-content:center; z-index:2000; 
+}
+.g-sapiterbang .modal .card {
+ background:#111; color:#fff; padding:22px; border-radius:12px; text-align:center; width:90%; max-width:420px; 
+}
+.g-sapiterbang .footer {
+
+      background: #004080;
+      color: white;
+      padding: 50px 20px 20px;
+      margin-top: auto;
+    
+}
+.g-sapiterbang .footer-container {
+
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      max-width: 1200px;
+      margin: 0 auto;
+      gap: 30px;
+    
+}
+.g-sapiterbang .footer-column {
+ flex: 1; min-width: 200px; 
+}
+.g-sapiterbang .footer-column h3 {
+
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      color: #ffdd57;
+    
+}
+.g-sapiterbang .footer-column ul {
+ list-style: none; padding: 0; 
+}
+.g-sapiterbang .footer-column ul li {
+ margin-bottom: 10px; 
+}
+.g-sapiterbang .footer-column ul li a {
+
+      text-decoration: none; color: white; transition: color 0.3s;
+    
+}
+.g-sapiterbang .footer-column ul li a:hover {
+ color: #ffdd57; 
+}
+.g-sapiterbang .footer-bottom {
+
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding-top: 15px;
+    
+}
+
+  

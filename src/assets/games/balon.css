@@ -1,0 +1,423 @@
+/* Auto-generated from balon.html — semua selector di-scope ke .g-balon */
+.g-balon * {
+ margin: 0; padding: 0; box-sizing: border-box; 
+}
+.g-balon,
+.g-balon {
+ height: 100%; 
+}
+.g-balon {
+
+      font-family: "Poppins", sans-serif;
+      color: #000;
+      background: #ffffff;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    
+}
+.g-balon main {
+ flex: 1; display: flex; flex-direction: column; justify-content: center; 
+}
+.g-balon header {
+
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+
+      width: calc(100% - 30px);
+      max-width: 1200px;
+
+      top: 0;
+      height: 60px;
+      padding: 0 20px;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      z-index: 1000;
+      transition: all 0.35s ease;
+    
+}
+.g-balon header.top {
+
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+      width: 100%;
+    
+}
+.g-balon header.floating {
+
+      top: 12px;
+      background: rgba(173, 216, 230, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    
+}
+.g-balon .logo {
+
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    
+}
+.g-balon .logo-img {
+ width: 55px; height: auto; object-fit: contain; 
+}
+.g-balon .logo-text {
+ display: flex; flex-direction: column; line-height: 1.2; 
+}
+.g-balon .logo-main {
+ font-size: 22px; font-weight: 600; color: #004080; 
+}
+.g-balon .logo-sub {
+ font-size: 12px; color: #333; 
+}
+.g-balon .mobile-logo {
+
+      display: none;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    
+}
+.g-balon .mobile-logo img {
+ width: 150px; height: auto; object-fit: contain; 
+}
+.g-balon nav ul {
+ list-style: none; display: flex; gap: 25px; 
+}
+.g-balon nav ul li a {
+
+      text-decoration: none; color: #000; font-weight: 400; transition: 0.3s;
+    
+}
+.g-balon nav ul li a:hover {
+ color: #004080; 
+}
+.g-balon .hamburger {
+ display: none; flex-direction: column; cursor: pointer; gap: 5px; transition: all 0.3s ease; 
+}
+.g-balon .hamburger span {
+ width: 25px; height: 3px; background: #000; border-radius: 5px; transition: all 0.3s ease; 
+}
+.g-balon .hamburger.active span:nth-child(1) {
+
+      transform: rotate(45deg) translateY(8px);
+    
+}
+.g-balon .hamburger.active span:nth-child(2) {
+
+      opacity: 0;
+    
+}
+.g-balon .hamburger.active span:nth-child(3) {
+
+      transform: rotate(-45deg) translateY(-8px);
+    
+}
+@media (max-width: 768px) {
+.g-balon .logo {
+ display: none; 
+}
+.g-balon .mobile-logo {
+ display: block; 
+}
+.g-balon nav ul {
+
+        display: none;
+        position: absolute;
+        top: 60px; right: 20px;
+        background: #add8e6;
+        flex-direction: column; gap: 15px;
+        padding: 20px; border-radius: 10px;
+      
+}
+.g-balon nav ul.active {
+ display: flex; 
+}
+.g-balon .hamburger {
+ display: flex; 
+}
+
+    
+}
+.g-balon .footer {
+
+      background: #004080;
+      color: white;
+      padding: 50px 20px 20px;
+      margin-top: auto;
+    
+}
+.g-balon .footer-container {
+
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      max-width: 1200px;
+      margin: 0 auto;
+      gap: 30px;
+    
+}
+.g-balon .footer-column {
+ flex: 1; min-width: 200px; 
+}
+.g-balon .footer-column h3 {
+
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      color: #ffdd57;
+    
+}
+.g-balon .footer-column ul {
+ list-style: none; padding: 0; 
+}
+.g-balon .footer-column ul li {
+ margin-bottom: 10px; 
+}
+.g-balon .footer-column ul li a {
+
+      text-decoration: none; color: white; transition: color 0.3s;
+    
+}
+.g-balon .footer-column ul li a:hover {
+ color: #ffdd57; 
+}
+.g-balon .footer-bottom {
+
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding-top: 15px;
+    
+}
+.g-balon .game-page {
+
+      margin-top: 90px; 
+      display: flex;
+      justify-content: center;
+      align-items: center; 
+      padding: 20px;
+    
+}
+.g-balon .game-box {
+
+      width: 620px;
+      max-width: 95%; 
+      margin: 0 auto; 
+      padding: 10px;
+      border: 3px solid #ff9933;
+      border-radius: 12px;
+      background: #fff8f0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    
+}
+.g-balon canvas {
+
+      border: 2px solid #ccc;
+      background: #fff;
+      display: block;
+      margin: 10px auto;
+    
+}
+.g-balon #btn-sell,
+.g-balon #open-shop {
+
+      margin: 10px;
+      width: 180px;
+      height: 60px;
+      font-size: 20px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      background: #ff9933;
+      color: white;
+      cursor: pointer;
+    
+}
+.g-balon .info {
+
+      margin: 10px;
+      font-size: 18px;
+    
+}
+.g-balon .upgrades {
+
+      margin-top: 10px;
+    
+}
+.g-balon .upgrade {
+
+      margin: 8px 0;
+    
+}
+.g-balon .upgrade button {
+
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      background: #66bb6a;
+      color: #fff;
+      cursor: pointer;
+    
+}
+.g-balon .upgrade button:disabled {
+
+      background: #aaa;
+      cursor: not-allowed;
+    
+}
+.g-balon .popup {
+
+      display: none;
+      position: fixed;
+      z-index: 100;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+    
+}
+.g-balon .popup-content {
+
+      background: white;
+      margin: 5% auto;
+      padding: 15px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 800px;
+      max-height: 80vh;
+      overflow-y: auto;
+    
+}
+.g-balon .close {
+
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    
+}
+.g-balon #character-shop {
+
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+      align-items: flex-start;
+      margin-top: 10px;
+    
+}
+.g-balon .char-card {
+
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      width: 120px;
+      background: #f9f9f9;
+      font-size: 14px;
+      margin-bottom: 10px;
+    
+}
+.g-balon .char-card img {
+
+      width: 80px;
+      height: 80px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      object-fit: cover;
+    
+}
+.g-balon .char-card button {
+
+      margin-top: 6px;
+      font-size: 13px;
+      padding: 5px 8px;
+      cursor: pointer;
+    
+}
+@media (max-width: 700px) {
+.g-balon .game-box {
+ width: 92%; 
+}
+
+    
+}
+@media (max-width: 768px) {
+.g-balon .game-page {
+
+    padding: 10px;
+  
+}
+.g-balon .game-box {
+
+    width: 95%;
+    padding: 8px;
+    border-width: 2px;
+    transform: none; 
+  
+}
+.g-balon canvas {
+
+    width: 100% !important;
+    height: auto !important;
+  
+}
+.g-balon .info {
+
+    font-size: 14px;
+    line-height: 1.4;
+    word-wrap: break-word;
+  
+}
+.g-balon #btn-sell,
+.g-balon #open-shop {
+
+    width: 100%;
+    height: 50px;
+    font-size: 18px;
+    margin: 6px 0;
+  
+}
+.g-balon .upgrades {
+
+    margin-top: 10px;
+  
+}
+.g-balon .upgrade {
+
+    font-size: 13px;
+    line-height: 1.3;
+  
+}
+.g-balon .upgrade button {
+
+    font-size: 12px;
+    padding: 4px 6px;
+  
+}
+.g-balon .char-card {
+
+    width: 100px;
+  
+}
+.g-balon .char-card img {
+
+    width: 60px;
+    height: 60px;
+  
+}
+
+
+}
+
+  
