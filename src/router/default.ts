@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { getArticle } from '@/data/news'
 import { site } from '@/data/site'
+import { errorRoutes } from './error'
 import { gameRoutes, legacyGameRoutes } from './game'
 
 const defaultRoutes: RouteRecordRaw[] = [
@@ -39,6 +40,7 @@ const defaultRoutes: RouteRecordRaw[] = [
   },
   ...gameRoutes,
   ...legacyGameRoutes,
+  ...errorRoutes,
 ]
 
 export const siteTitle = site.domain

@@ -12,7 +12,7 @@ Fansite **Jazzlyn Trisha — JKT48 Generasi 12**. Vue 3 + Vite + TypeScript, SPA
 
 ## Halaman & Rute
 
-Definisi rute ada di `src/router/default.ts` (judul dokumen dinamis lewat `meta.title` dan hook `router.afterEach` di `src/router/index.ts`).
+Definisi rute ada di `src/router/default.ts`, dengan rute game di `src/router/game.ts` dan rute error di `src/router/error.ts` (judul dokumen dinamis lewat `meta.title` dan hook `router.afterEach` di `src/router/index.ts`).
 
 | Path | Nama | Komponen |
 | --- | --- | --- |
@@ -26,6 +26,11 @@ Definisi rute ada di `src/router/default.ts` (judul dokumen dinamis lewat `meta.
 | `/game/trishasorter` | game-trishasorter | `views/game/TrishasorterGame.vue` |
 | `/game/lukisan` | game-lukisan | `views/game/LukisanGame.vue` |
 | `/game/monopoli` | game-monopoli | `views/game/MonopoliGame.vue` |
+| `/403`, `/404`, `/500`, `/502`, `/503`, `/504` | error-<kode> | `views/ErrorView.vue` |
+| `/error/:code` | error-code | `views/ErrorView.vue` (kode tak dikenal → 404) |
+| `/:pathMatch(.*)*` | not-found | `views/ErrorView.vue` (catch-all → 404) |
+
+Halaman error memakai metadata di `src/data/errors.ts` (judul, label, deskripsi, emoji per kode). Untuk menambah kode baru, cukup tambahkan entri di `errorMeta` — rute `/kode` otomatis dibuat.
 
 `scrollBehavior`: kembali ke posisi simpan pada back/forward, scroll ke anchor dengan offset header 96px, selain itu mulai dari atas.
 
@@ -41,7 +46,7 @@ src/
 │                           # MessageWall, TimelineWheel, TrishaBot
 ├── data/                   # konten: site, profile, news, corner, timeline, bot
 ├── games/*.ts              # logika game (auto-generated, di-instrumentasi)
-├── router/                 # index.ts (router + judul), default.ts (rute)
+├── router/                 # index.ts (router + judul), default.ts, game.ts, error.ts
 └── views/
     ├── HomeView.vue, NewsView.vue, NewsDetailView.vue,
     │   AboutView.vue, CornerView.vue
