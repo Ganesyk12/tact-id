@@ -9,31 +9,31 @@ export const games: GameItem[] = [
   {
     title: 'Sapi Terbang',
     image: '/images/trisha-game1.jpg',
-    href: '/views/game/sapiterbang',
+    href: '/game/sapiterbang',
     desc: 'Terbang bersama sapi, hindari rintangan, kejar skor tertinggi.',
   },
   {
     title: 'Trisha Beli Balon',
     image: '/images/trisha-game2.jpg',
-    href: '/views/game/balon',
+    href: '/game/balon',
     desc: 'Bantu Trisha belanja balon warna-warni di sepanjang jalan.',
   },
   {
     title: 'Trisha Sorter',
     image: '/images/trisha-game3.jpg',
-    href: '/views/game/trishasorter',
+    href: '/game/trishasorter',
     desc: 'Susun dan kelompokkan foto momen Trisha dengan cepat.',
   },
   {
     title: 'Lukisan Trisha',
     image: '/images/trisha-game4.jpg',
-    href: '/views/game/lukisan',
+    href: '/game/lukisan',
     desc: 'Ungkap lukisan Trisha lewat permainan menyusun gambar.',
   },
   {
     title: 'Monopoli Gen 12',
     image: '/images/trisha-game5.jpg',
-    href: '/views/game/monopoli',
+    href: '/game/monopoli',
     desc: 'Papan monopoli seru bareng member JKT48 Generasi 12.',
   },
 ]

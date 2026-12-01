@@ -124,7 +124,7 @@ function openHashtag(h: { tag: string; query?: string }) {
           <img :src="'/images/sectionabout1.webp'" alt="Trisha jual balon" loading="lazy" />
           <div class="bio__cta">
             <h2>Kakak mau balon dari aku?</h2>
-            <RouterLink class="btn btn--primary" to="/views/game/balon">MAUUU!!!</RouterLink>
+            <RouterLink class="btn btn--primary" to="/game/balon">MAUUU!!!</RouterLink>
           </div>
         </div>
       </div>

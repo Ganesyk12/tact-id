@@ -21,11 +21,11 @@ Definisi rute ada di `src/router/default.ts` (judul dokumen dinamis lewat `meta.
 | `/news/:slug` | news-detail | `views/NewsDetailView.vue` |
 | `/about` | about | `views/AboutView.vue` |
 | `/corner` | corner | `views/CornerView.vue` |
-| `/views/game/sapiterbang` | game-sapiterbang | `views/game/SapiterbangGame.vue` |
-| `/views/game/balon` | game-balon | `views/game/BalonGame.vue` |
-| `/views/game/trishasorter` | game-trishasorter | `views/game/TrishasorterGame.vue` |
-| `/views/game/lukisan` | game-lukisan | `views/game/LukisanGame.vue` |
-| `/views/game/monopoli` | game-monopoli | `views/game/MonopoliGame.vue` |
+| `/game/sapiterbang` | game-sapiterbang | `views/game/SapiterbangGame.vue` |
+| `/game/balon` | game-balon | `views/game/BalonGame.vue` |
+| `/game/trishasorter` | game-trishasorter | `views/game/TrishasorterGame.vue` |
+| `/game/lukisan` | game-lukisan | `views/game/LukisanGame.vue` |
+| `/game/monopoli` | game-monopoli | `views/game/MonopoliGame.vue` |
 
 `scrollBehavior`: kembali ke posisi simpan pada back/forward, scroll ke anchor dengan offset header 96px, selain itu mulai dari atas.
 

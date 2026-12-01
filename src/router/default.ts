@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { getArticle } from '@/data/news'
 import { site } from '@/data/site'
+import { gameRoutes, legacyGameRoutes } from './game'
 
 const defaultRoutes: RouteRecordRaw[] = [
   {
@@ -36,36 +37,8 @@ const defaultRoutes: RouteRecordRaw[] = [
     component: () => import('../views/CornerView.vue'),
     meta: { title: 'Corner' },
   },
-  {
-    path: '/views/game/sapiterbang',
-    name: 'game-sapiterbang',
-    component: () => import('../views/game/SapiterbangGame.vue'),
-    meta: { title: 'Sapi Terbang' },
-  },
-  {
-    path: '/views/game/balon',
-    name: 'game-balon',
-    component: () => import('../views/game/BalonGame.vue'),
-    meta: { title: 'Trisha Beli Balon' },
-  },
-  {
-    path: '/views/game/trishasorter',
-    name: 'game-trishasorter',
-    component: () => import('../views/game/TrishasorterGame.vue'),
-    meta: { title: 'Trisha Sorter' },
-  },
-  {
-    path: '/views/game/lukisan',
-    name: 'game-lukisan',
-    component: () => import('../views/game/LukisanGame.vue'),
-    meta: { title: 'Lukisan Trisha' },
-  },
-  {
-    path: '/views/game/monopoli',
-    name: 'game-monopoli',
-    component: () => import('../views/game/MonopoliGame.vue'),
-    meta: { title: 'Monopoli Gen 12' },
-  },
+  ...gameRoutes,
+  ...legacyGameRoutes,
 ]
 
 export const siteTitle = site.domain
