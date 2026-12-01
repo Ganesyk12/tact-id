@@ -50,6 +50,25 @@ export function clearAdminSession() {
   localStorage.removeItem(SESSION_KEY)
 }
 
+/**
+ * Pesan error yang jelas kalau API_BASE salah konfigurasi.
+ * Cloudflare Pages mengembalikan HTML (index.html) untuk path yang tidak
+ * dikenal, jadi response-nya bukan JSON → ini gejala VITE_API_URL salah.
+ */
+async function apiErrorMessage(res: Response, fallback: string): Promise<string> {
+  const contentType = res.headers.get('content-type') ?? ''
+  if (contentType.includes('text/html')) {
+    return `API tidak mengembalikan JSON (${res.status}). Cek VITE_API_URL — saat ini: "${API_BASE}"`
+  }
+  try {
+    const data = (await res.json()) as { error?: { message?: string } }
+    if (data?.error?.message) return data.error.message
+  } catch {
+    /* ignore */
+  }
+  return fallback
+}
+
 /** Login pakai email + password, simpan token sesi di localStorage. */
 export async function adminLogin(email: string, password: string): Promise<AdminUser> {
   const res = await fetch(`${API_BASE}/admin/login`, {
@@ -59,14 +78,7 @@ export async function adminLogin(email: string, password: string): Promise<Admin
   })
 
   if (!res.ok) {
-    let message = `Login gagal (${res.status})`
-    try {
-      const data = (await res.json()) as { error?: { message?: string } }
-      if (data?.error?.message) message = data.error.message
-    } catch {
-      /* ignore */
-    }
-    throw new Error(message)
+    throw new Error(await apiErrorMessage(res, `Login gagal (${res.status})`))
   }
 
   const data = (await res.json()) as {
@@ -135,13 +147,7 @@ async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T>
     },
   })
   if (!res.ok) {
-    let message = `API ${res.status}`
-    try {
-      const data = (await res.json()) as { error?: { message?: string } }
-      if (data?.error?.message) message = data.error.message
-    } catch {
-      /* ignore */
-    }
+    const message = await apiErrorMessage(res, `API ${res.status}`)
     if (res.status === 401) clearAdminSession()
     throw new Error(message)
   }
