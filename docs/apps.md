@@ -1,0 +1,111 @@
+# TACT.id — Dokumentasi Teknis
+
+Fansite **Jazzlyn Trisha — JKT48 Generasi 12**. Vue 3 + Vite + TypeScript, SPA statis tanpa backend.
+
+## Stack
+
+- Vue 3 (`<script setup lang="ts">`) + vue-router
+- Vite 8 + `vue-tsc` untuk build/type-check
+- Pinia terpasang (belum dipakai secara aktif)
+- Styling: CSS global (`src/assets/main.css`) + scoped style per komponen
+- Format: `oxfmt`
+
+## Halaman & Rute
+
+Definisi rute ada di `src/router/default.ts` (judul dokumen dinamis lewat `meta.title` dan hook `router.afterEach` di `src/router/index.ts`).
+
+| Path | Nama | Komponen |
+| --- | --- | --- |
+| `/` | home | `views/HomeView.vue` |
+| `/news` | news | `views/NewsView.vue` |
+| `/news/:slug` | news-detail | `views/NewsDetailView.vue` |
+| `/about` | about | `views/AboutView.vue` |
+| `/corner` | corner | `views/CornerView.vue` |
+| `/views/game/sapiterbang` | game-sapiterbang | `views/game/SapiterbangGame.vue` |
+| `/views/game/balon` | game-balon | `views/game/BalonGame.vue` |
+| `/views/game/trishasorter` | game-trishasorter | `views/game/TrishasorterGame.vue` |
+| `/views/game/lukisan` | game-lukisan | `views/game/LukisanGame.vue` |
+| `/views/game/monopoli` | game-monopoli | `views/game/MonopoliGame.vue` |
+
+`scrollBehavior`: kembali ke posisi simpan pada back/forward, scroll ke anchor dengan offset header 96px, selain itu mulai dari atas.
+
+## Struktur Direktori
+
+```
+src/
+├── App.vue                 # shell situs: header, nav mobile, outlet rute
+├── assets/
+│   ├── main.css            # token tema (--bg, --ink, --accent, --tag-*, dst)
+│   └── games/*.css         # CSS game, auto-scope ke root class .g-<game>
+├── components/             # SiteFooter, CountdownTimer, GallerySection,
+│                           # MessageWall, TimelineWheel, TrishaBot
+├── data/                   # konten: site, profile, news, corner, timeline, bot
+├── games/*.ts              # logika game (auto-generated, di-instrumentasi)
+├── router/                 # index.ts (router + judul), default.ts (rute)
+└── views/
+    ├── HomeView.vue, NewsView.vue, NewsDetailView.vue,
+    │   AboutView.vue, CornerView.vue
+    └── game/*.vue          # wrapper Vue tiap game
+public/                     # images, video, audio, pdf
+scripts/generate-games.mjs  # generator game dari ../home/<game>.html
+docs/apps.md                # dokumen ini
+```
+
+## Sistem Game
+
+Game tidak lagi berupa HTML lepas. Alur:
+
+1. `scripts/generate-games.mjs` membaca `../home/<game>.html` (markup, `<style>`, `<script>`).
+2. Markup → template Vue; CSS → `src/assets/games/<game>.css` dengan selector di-scope di bawah root `.g-<game>`; JS → `src/games/<game>.ts` dibungkus `mountGame(handlers)`.
+3. Instrumentasi otomatis pada JS: `setInterval`, `requestAnimationFrame`, `new Audio`, listener `window`/`document`/`document.body`, dan `alert` diganti helper internal (`__iv`, `__raf`, `__audio`, `__winAdd`, `__alert`, ...) supaya bisa dibersihkan saat komponen unmount via `__destroy`.
+4. `alert()` tidak lagi memblokir browser: `mountGame({ alert })` mengirim pesan ke wrapper Vue yang menampilkan **modal in-game** (antrian pesan, tombol OK, klik backdrop). Fallback ke `window.alert` bila handler tidak diberikan.
+
+Regenerate (harus dijalankan dari root `fanbase-project`, karena memakai `process.cwd()`):
+
+```sh
+bun run games:generate
+```
+
+> `src/games/*.ts` dan `src/assets/games/*.css` **jangan diedit manual** — akan tertimpa. Ubah sumber di `../home/` lalu regenerate.
+
+## Data & Konten
+
+Semua konten statis ada di `src/data/`:
+
+- `site.ts` — identitas, navigasi, sosial (dengan `icon`), hastag (`Hashtag` punya `query?` opsional untuk pencarian X).
+- `profile.ts` — bio, funfact, slide hero, journey, rekap show.
+- `news.ts` — daftar artikel + `getArticle(slug)` untuk halaman detail.
+- `timeline.ts` — 18 event timeline + warna wheel.
+- `corner.ts` — daftar game, TrishaTube, TrishaBook.
+- `bot.ts` — basis pengetahuan TrishaBot.
+
+## Tema
+
+Token di `src/assets/main.css`: `--bg`, `--bg-sky`, `--surface`, `--surface-2`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-strong`, `--tag-bg`, `--tag-border`, `--tag-ink`. Komponen sebaiknya memakai variabel ini, bukan warna literal. Header berganti warna teks saat berada di atas hero Home.
+
+## Integrasi Eksternal
+
+- **Dinding pesan** (`src/components/MessageWall.vue`) mengirim POST ke Google Apps Script:
+  `https://script.google.com/macros/s/AKfycbzQoiHGwJa0wZ2rdDFGfg5v9fMpUN0pP5PMd-YL_7vkGD-njU07Uock2vQ7iuxbjfPy/exec`
+- **Embed** di Home: Trisha Archive (iframe) dan Schedule (iframe Google Calendar).
+- Tidak ada database/server sendiri; seluruh data konten statis di bundle.
+
+## Perintah
+
+```sh
+bun install            # install dependensi
+bun dev                # dev server Vite
+bun run type-check     # vue-tsc --build
+bun run build-only     # vite build saja
+bun run build          # type-check + build (output ke dist/)
+bun run preview        # pratinjau hasil build
+bun run format         # oxfmt src/
+bun run games:generate # regenerate game dari ../home
+```
+
+Requirement Node: `^22.18.0 || >=24.12.0`.
+
+## Catatan
+
+- Build statis SPA — server perlu fallback `index.html` untuk semua rute (history mode).
+- `public/` memuat aset besar (video/audio/pdf); pertimbangkan kompresi/streaming bila di-deploy.
