@@ -40,7 +40,7 @@ onUnmounted(() => {
       :class="{ 'is-scrolled': scrolled, 'is-open': menuOpen, 'is-over-hero': overHero }"
     >
       <RouterLink to="/" class="brand" @click="closeMenu">
-        TACT<span class="brand__dot">.</span>id
+        TACT<span class="brand__dot"></span>
       </RouterLink>
 
       <nav class="site-nav" :class="{ 'is-open': menuOpen }">

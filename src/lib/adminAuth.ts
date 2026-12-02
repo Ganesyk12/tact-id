@@ -270,6 +270,7 @@ export type AdminPerformance = {
   categoryId: number
   category: AdminRekapCategory
   section: string | null
+  theaterType: string | null
   name: string | null
   stageType: string | null
   performedAt: string | null
@@ -295,9 +296,13 @@ export type PerformanceMeta = {
   sections: string[]
 }
 
+export type PerformanceSongInput = { songId: number; role: string } | { title: string; role: string }
+export type PerformanceMemberInput = { memberId: number } | { name: string }
+
 export type PerformanceInput = {
   categoryId: number | null
   section: string | null
+  theaterType: string | null
   name: string | null
   stageType: string | null
   performedAt: string | null
@@ -307,10 +312,9 @@ export type PerformanceInput = {
   note: string | null
   setlistId: number | null
   setlistLabel: string | null
-  sortOrder: number
   isPublished: boolean
-  songs: { songId: number; role: string }[]
-  members: { memberId: number }[]
+  songs: PerformanceSongInput[]
+  members: PerformanceMemberInput[]
 }
 
 export const adminPerformanceApi = {
@@ -377,7 +381,7 @@ export type AdminEvent = {
 
 export type EventMeta = {
   categories: AdminEventCategory[]
-  performances: { id: number; label: string }[]
+  performances: { id: number; label: string; note: string | null }[]
 }
 
 export type EventInput = {

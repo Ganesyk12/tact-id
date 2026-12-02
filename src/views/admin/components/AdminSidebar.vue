@@ -1,14 +1,28 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { useAdminSidebar } from '@/composables/useAdminSidebar'
-
 const { collapsed, mobileOpen, close } = useAdminSidebar()
 
-const groups = [
+interface SidebarItem {
+  to: string
+  label: string
+  icon: string
+  target?: string
+}
+
+interface SidebarGroup {
+  label: string
+  icon: string
+  items: SidebarItem[]
+}
+
+const groups: SidebarGroup[] = [
   {
     label: 'Dashboard',
     icon: 'ti ti-layout-dashboard',
-    items: [{ to: '/admin-dash/dashboard', label: 'Ringkasan', icon: 'ti ti-dashboard' }],
+    items: [
+      { to: '/admin-dash/dashboard', label: 'Ringkasan', icon: 'ti ti-dashboard' },
+    ],
   },
   {
     label: 'Moderasi',
@@ -30,7 +44,14 @@ const groups = [
   {
     label: 'Situs',
     icon: 'ti ti-world',
-    items: [{ to: '/', label: 'Lihat Situs', icon: 'ti ti-external-link' }],
+    items: [
+      {
+        to: '/',
+        target: '_blank',
+        label: 'Lihat Situs',
+        icon: 'ti ti-external-link',
+      },
+    ],
   },
 ]
 </script>
@@ -54,7 +75,14 @@ const groups = [
               <i :class="group.icon"></i>
             </li>
             <li v-for="item in group.items" :key="item.to" class="pc-item">
-              <RouterLink :to="item.to" class="pc-link" @click="close">
+              <a v-if="item.target === '_blank'" :href="item.to"
+                :target="item.target" rel="noopener noreferrer" class="pc-link"
+                @click="close"
+              >
+                <span class="pc-micon"><i :class="item.icon"></i></span>
+                <span class="pc-mtext">{{ item.label }}</span>
+              </a>
+              <RouterLink v-else :to="item.to" class="pc-link" @click="close" >
                 <span class="pc-micon"><i :class="item.icon"></i></span>
                 <span class="pc-mtext">{{ item.label }}</span>
               </RouterLink>

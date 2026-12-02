@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import TimelineWheel from '@/components/TimelineWheel.vue'
+import { getEventPerformances, getRekapCategories, type EventPerformanceCard } from '@/lib/api'
+import { assetUrl } from '@/lib/asset'
+import { formatDateOnly, formatDateTimeShortWIB } from '@/lib/datetime'
 import { hashtags, site, socials } from '@/data/site'
 import { profile } from '@/data/profile'
 
@@ -9,14 +12,105 @@ const slide = ref(0)
 const activeActivity = ref<'rekap' | 'timeline' | 'hashtag'>('rekap')
 const flipped = ref<number[]>([])
 
+const eventCards = ref<EventPerformanceCard[]>([])
+const eventsLoading = ref(true)
+const eventsError = ref<string | null>(null)
+
+// Jumlah show dihitung dari performances kategori "show" (category_id = 4).
+const showCount = ref<number | null>(null)
+const showTheaterTypes = ref<{ type: string; count: number }[]>([])
+
+const THEATER_LABELS: Record<string, string> = {
+  theater: 'Theater',
+  'theater-fx': 'Theater FX',
+  'theater-temp': 'Theater Sementara',
+}
+
+onMounted(async () => {
+  try {
+    eventCards.value = await getEventPerformances()
+  } catch (err) {
+    eventsError.value = err instanceof Error ? err.message : 'Gagal memuat event'
+  } finally {
+    eventsLoading.value = false
+  }
+
+  try {
+    const categories = await getRekapCategories()
+    const show = categories.find((c) => c.key === 'show')
+    if (show) {
+      showCount.value = show.total
+      showTheaterTypes.value = show.theaterTypes ?? []
+    }
+  } catch {
+    // Biarkan nilai statis dari data profil sebagai fallback.
+  }
+})
+
+/** Stat rekap: angka Show diambil live dari jumlah performance kategori show. */
+const rekapStats = computed(() =>
+  profile.rekap.stats.map((stat) =>
+    stat.label.toLowerCase() === 'show' && showCount.value !== null
+      ? { ...stat, value: showCount.value }
+      : stat,
+  ),
+)
+
+/** Rincian Show per jenis teater, mis. "Theater 120 · FX 60 · Sementara 34". */
+const theaterBreakdown = computed(() =>
+  showTheaterTypes.value
+    .filter((t) => t.count > 0)
+    .map((t) => `${THEATER_LABELS[t.type] ?? t.type} ${t.count}`)
+    .join(' · '),
+)
+
+function eventImage(card: EventPerformanceCard): string {
+  return assetUrl(card.events.find((session) => session.imageUrl)?.imageUrl)
+}
+
+const timeWIB = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'Asia/Jakarta',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+function sessionLines(card: EventPerformanceCard): string[] {
+  const sessions = card.events.filter((session) => session.startsAt)
+  if (!sessions.length) {
+    return [card.performedAt ? formatDateOnly(card.performedAt) : 'Jadwal menyusul']
+  }
+
+  return sessions.map((session) => {
+    const start = formatDateTimeShortWIB(session.startsAt)
+    const end = session.endsAt ? `– ${timeWIB.format(new Date(session.endsAt))}` : ''
+    const schedule = end ? `${start} ${end}` : start
+    return session.location ? `${schedule} · ${session.location}` : schedule
+  })
+}
+
+/** Slide hero memakai data event: satu slide = satu tipe event (performance). */
+const eventSlides = computed(() =>
+  eventCards.value.map((card) => ({
+    key: card.id,
+    label: card.category.label,
+    title: card.name ?? card.category.label,
+    lines: sessionLines(card),
+    image: eventImage(card) || profile.heroSlides[0]?.image || '',
+  })),
+)
+
 const doubleFunfacts = computed(() => [...profile.funfacts, ...profile.funfacts])
 
 function nextSlide() {
-  slide.value = (slide.value + 1) % profile.heroSlides.length
+  const total = eventSlides.value.length
+  if (!total) return
+  slide.value = (slide.value + 1) % total
 }
 
 function prevSlide() {
-  slide.value = (slide.value - 1 + profile.heroSlides.length) % profile.heroSlides.length
+  const total = eventSlides.value.length
+  if (!total) return
+  slide.value = (slide.value - 1 + total) % total
 }
 
 function toggleFlip(i: number) {
@@ -47,56 +141,66 @@ function openHashtag(h: { tag: string; query?: string }) {
       </header>
     </div>
 
-    <!-- ================= HERO SLIDER ================= -->
+    <!-- ================= HERO SLIDER (EVENT) ================= -->
     <section class="slider container">
-      <div class="slider__viewport">
-        <article
-          v-for="(s, i) in profile.heroSlides"
-          :key="i"
-          class="slider__slide"
-          :class="{ 'is-active': slide === i }"
-        >
-          <div class="slider__text">
-            <span class="slider__label">{{ s.label }}</span>
-            <h2>{{ s.title }}</h2>
-            <p v-for="line in s.lines" :key="line">{{ line }}</p>
-          </div>
-          <div class="slider__image">
-            <img :src="s.image" :alt="`Trisha ${s.label}`" loading="lazy" />
-          </div>
-        </article>
-      </div>
+      <p v-if="eventsLoading" class="slider__state">Memuat event…</p>
+      <p v-else-if="eventsError" class="slider__state">
+        {{ eventsError }} — coba muat ulang halaman.
+      </p>
+      <p v-else-if="!eventSlides.length" class="slider__state">
+        Belum ada event yang dipublikasikan.
+      </p>
 
-      <div class="slider__controls">
-        <button
-          type="button"
-          class="slider__arrow"
-          aria-label="Slide sebelumnya"
-          @click="prevSlide"
-        >
-          ‹
-        </button>
-        <div class="slider__dots">
-          <button
-            v-for="(s, i) in profile.heroSlides"
-            :key="i"
-            type="button"
-            class="slider__dot"
+      <template v-else>
+        <div class="slider__viewport">
+          <article
+            v-for="(s, i) in eventSlides"
+            :key="s.key"
+            class="slider__slide"
             :class="{ 'is-active': slide === i }"
-            :aria-label="`Slide ${i + 1}`"
-            :aria-current="slide === i"
-            @click="slide = i"
-          />
+          >
+            <div class="slider__text">
+              <span class="slider__label">{{ s.label }}</span>
+              <h2>{{ s.title }}</h2>
+              <p v-for="line in s.lines" :key="line">{{ line }}</p>
+            </div>
+            <div class="slider__image">
+              <img :src="s.image" :alt="s.title" loading="lazy" />
+            </div>
+          </article>
         </div>
-        <button
-          type="button"
-          class="slider__arrow"
-          aria-label="Slide berikutnya"
-          @click="nextSlide"
-        >
-          ›
-        </button>
-      </div>
+
+        <div class="slider__controls">
+          <button
+            type="button"
+            class="slider__arrow"
+            aria-label="Slide sebelumnya"
+            @click="prevSlide"
+          >
+            ‹
+          </button>
+          <div class="slider__dots">
+            <button
+              v-for="(s, i) in eventSlides"
+              :key="s.key"
+              type="button"
+              class="slider__dot"
+              :class="{ 'is-active': slide === i }"
+              :aria-label="`Slide ${i + 1}`"
+              :aria-current="slide === i"
+              @click="slide = i"
+            />
+          </div>
+          <button
+            type="button"
+            class="slider__arrow"
+            aria-label="Slide berikutnya"
+            @click="nextSlide"
+          >
+            ›
+          </button>
+        </div>
+      </template>
     </section>
 
     <!-- ================= BIO ================= -->
@@ -214,9 +318,14 @@ function openHashtag(h: { tag: string; query?: string }) {
       <!-- REKAP -->
       <div v-if="activeActivity === 'rekap'" class="rekap">
         <div class="rekap__stats">
-          <div v-for="stat in profile.rekap.stats" :key="stat.label" class="rekap__stat">
+          <div v-for="stat in rekapStats" :key="stat.label" class="rekap__stat">
             <strong>{{ stat.value }}</strong>
             <span>{{ stat.label }}</span>
+            <small
+              v-if="stat.label.toLowerCase() === 'show' && theaterBreakdown"
+              class="rekap__stat-detail"
+              >{{ theaterBreakdown }}</small
+            >
           </div>
         </div>
 
@@ -574,6 +683,18 @@ function openHashtag(h: { tag: string; query?: string }) {
   line-height: 1.6;
 }
 
+/* Events */
+
+.slider__state {
+  margin-bottom: clamp(40px, 6vw, 80px);
+  padding: 28px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
 /* Video */
 
 .video {
@@ -661,6 +782,13 @@ function openHashtag(h: { tag: string; query?: string }) {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.rekap__stat-detail {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+  opacity: 0.85;
 }
 
 .rekap__cards {

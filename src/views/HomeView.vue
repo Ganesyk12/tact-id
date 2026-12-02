@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import heroVideo from '@/assets/video/trishahero.mp4'
 import CountdownTimer from '@/components/CountdownTimer.vue'
 import GallerySection from '@/components/GallerySection.vue'
 import MessageWall from '@/components/MessageWall.vue'
@@ -10,6 +9,7 @@ import { site } from '@/data/site'
 import { onMounted, ref } from 'vue'
 import type { NewsArticle } from '@/data/news'
 
+const heroVideo = 'https://tactdata.votagers.or.id/public/trishahero.mp4'
 const news = ref<NewsArticle[]>([])
 onMounted(async () => {
   const res = await fetchNewsList({ page: 1, limit: 6 })
@@ -18,6 +18,10 @@ onMounted(async () => {
 
 const calendarSrc =
   'https://calendar.google.com/calendar/embed?src=trishalandd%40gmail.com&ctz=Asia%2FJakarta&mode=MONTH'
+
+// Ulang tahun: tanggal & bulan tetap (16 Februari), tahun mengikuti tahun sekarang + 1
+const birthdayYear = new Date().getFullYear() + 1
+const birthdayTarget = `${birthdayYear}-02-16T00:00:00+07:00`
 </script>
 
 <template>
@@ -120,8 +124,8 @@ const calendarSrc =
       <div class="countdown-section__inner container">
         <p class="eyebrow">Countdown</p>
         <h2 class="section-title">Ulang Tahun Trisha 🎂</h2>
-        <p class="countdown-section__sub">Hitung mundur menuju 16 Februari 2027</p>
-        <CountdownTimer target="2027-02-16T00:00:00+07:00" />
+        <p class="countdown-section__sub">Hitung mundur menuju 16 Februari {{ birthdayYear }}</p>
+        <CountdownTimer :target="birthdayTarget" />
       </div>
     </section>
 

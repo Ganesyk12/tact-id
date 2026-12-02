@@ -1,5 +1,18 @@
 // @ts-nocheck
 /* Auto-generated from trishasorter.html — jangan diedit manual, regenerate via scripts. */
+
+// URL publik situs untuk teks share image. Sumber: env `VITE_PUBLIC_URL`
+// (atau `PUBLIC_URL` yang di-map lewat vite.config.ts). Kalau kosong, pakai
+// origin saat runtime.
+const PUBLIC_BASE = String(
+  import.meta.env.VITE_PUBLIC_URL || import.meta.env.PUBLIC_URL || '',
+).replace(/\/+$/, '')
+
+function publicShareHost(): string {
+  const base = PUBLIC_BASE || (typeof window !== 'undefined' ? window.location.origin : '')
+  return base.replace(/^https?:\/\//, '').replace(/\/+$/, '')
+}
+
 export function mountGame(handlers: Record<string, any> = {}): Record<string, any> {
   const __ivs = new Set()
   const __rafs = new Set()
@@ -388,7 +401,7 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
   let shareCaptionInput = null
 
   function shareGameUrl() {
-    return `${window.location.origin}${SHARE_GAME_PATH}`
+    return `${PUBLIC_BASE || window.location.origin}${SHARE_GAME_PATH}`
   }
 
   function defaultShareCaption() {
@@ -598,7 +611,7 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
 
     ctx.fillStyle = '#d6336c'
     ctx.font = `800 32px ${FONT}`
-    ctx.fillText('TACT.id/game/trishasorter', W / 2, 1128)
+    ctx.fillText(`${publicShareHost()}/game/trishasorter`, W / 2, 1128)
 
     ctx.fillStyle = '#b23a67'
     ctx.font = `600 24px ${FONT}`

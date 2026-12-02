@@ -24,6 +24,7 @@ const error = ref<string | null>(null)
 const form = ref({
   categoryId: '' as string | number,
   section: '',
+  theaterType: '',
   name: '',
   stageType: '',
   performedAt: '',
@@ -33,11 +34,75 @@ const form = ref({
   note: '',
   setlistId: '' as string | number,
   setlistLabel: '',
-  sortOrder: 0,
   isPublished: true,
   songIds: [] as number[],
   memberIds: [] as number[],
 })
+
+const newSongTitle = ref('')
+const newMemberName = ref('')
+const customSongTitles = ref<string[]>([])
+const customMemberNames = ref<string[]>([])
+const songSearch = ref('')
+const memberSearch = ref('')
+
+// Jenis teater hanya relevan untuk kategori show.
+const THEATER_OPTIONS = [
+  { value: 'theater-fx', label: 'Theater FX' },
+  { value: 'theater-temp', label: 'Theater Sementara' },
+]
+
+const isShowCategory = computed(
+  () => meta.value?.categories.find((c) => c.id === Number(form.value.categoryId))?.key === 'show',
+)
+
+const filteredSongs = computed(() => {
+  const q = songSearch.value.trim().toLowerCase()
+  const list = meta.value?.songs ?? []
+  return q ? list.filter((s) => s.title.toLowerCase().includes(q)) : list
+})
+
+const filteredMembers = computed(() => {
+  const q = memberSearch.value.trim().toLowerCase()
+  const list = meta.value?.members ?? []
+  return q ? list.filter((m) => m.name.toLowerCase().includes(q)) : list
+})
+
+function addSong() {
+  const title = newSongTitle.value.trim()
+  if (!title) return
+
+  const existing = meta.value?.songs.find((s) => s.title.toLowerCase() === title.toLowerCase())
+  if (existing) {
+    if (!form.value.songIds.includes(existing.id)) form.value.songIds.push(existing.id)
+  } else if (!customSongTitles.value.some((t) => t.toLowerCase() === title.toLowerCase())) {
+    customSongTitles.value.push(title)
+  }
+
+  newSongTitle.value = ''
+}
+
+function removeCustomSong(title: string) {
+  customSongTitles.value = customSongTitles.value.filter((t) => t !== title)
+}
+
+function addMember() {
+  const name = newMemberName.value.trim()
+  if (!name) return
+
+  const existing = meta.value?.members.find((m) => m.name.toLowerCase() === name.toLowerCase())
+  if (existing) {
+    if (!form.value.memberIds.includes(existing.id)) form.value.memberIds.push(existing.id)
+  } else if (!customMemberNames.value.some((n) => n.toLowerCase() === name.toLowerCase())) {
+    customMemberNames.value.push(name)
+  }
+
+  newMemberName.value = ''
+}
+
+function removeCustomMember(name: string) {
+  customMemberNames.value = customMemberNames.value.filter((n) => n !== name)
+}
 
 function toDateInput(value: string | null): string {
   if (!value) return ''
@@ -62,6 +127,7 @@ async function loadItem() {
     form.value = {
       categoryId: item.categoryId,
       section: item.section ?? '',
+      theaterType: item.theaterType ?? '',
       name: item.name ?? '',
       stageType: item.stageType ?? '',
       performedAt: toDateInput(item.performedAt),
@@ -71,7 +137,6 @@ async function loadItem() {
       note: item.note ?? '',
       setlistId: item.setlistId ?? '',
       setlistLabel: item.setlistLabel ?? '',
-      sortOrder: item.sortOrder,
       isPublished: item.isPublished,
       songIds: item.songs.map((s) => s.song.id),
       memberIds: item.members.map((m) => m.member.id),
@@ -102,6 +167,7 @@ async function save() {
   const input: PerformanceInput = {
     categoryId: Number(form.value.categoryId),
     section: form.value.section || null,
+    theaterType: isShowCategory.value ? form.value.theaterType || null : null,
     name: form.value.name.trim() || null,
     stageType: form.value.stageType.trim() || null,
     performedAt: form.value.performedAt || null,
@@ -111,10 +177,15 @@ async function save() {
     note: form.value.note.trim() || null,
     setlistId: form.value.setlistId === '' ? null : Number(form.value.setlistId),
     setlistLabel: form.value.setlistLabel.trim() || null,
-    sortOrder: Number(form.value.sortOrder) || 0,
     isPublished: form.value.isPublished,
-    songs: form.value.songIds.map((songId) => ({ songId, role: 'main' })),
-    members: form.value.memberIds.map((memberId) => ({ memberId })),
+    songs: [
+      ...form.value.songIds.map((songId) => ({ songId, role: 'main' })),
+      ...customSongTitles.value.map((title) => ({ title, role: 'main' })),
+    ],
+    members: [
+      ...form.value.memberIds.map((memberId) => ({ memberId })),
+      ...customMemberNames.value.map((name) => ({ name })),
+    ],
   }
 
   try {
@@ -174,6 +245,20 @@ onMounted(async () => {
                   <option v-for="s in meta?.sections ?? []" :key="s" :value="s">{{ s }}</option>
                 </select>
               </div>
+            </div>
+
+            <div v-if="isShowCategory" class="mb-3">
+              <label class="form-label">Jenis teater</label>
+              <select v-model="form.theaterType" class="form-select">
+                <option value="">— belum ditentukan —</option>
+                <option v-for="t in THEATER_OPTIONS" :key="t.value" :value="t.value">
+                  {{ t.label }}
+                </option>
+              </select>
+              <small class="text-muted">
+                Dipakai untuk merinci jumlah show di statistik (Theater / Theater FX / Theater
+                Sementara).
+              </small>
             </div>
 
             <div class="mb-3">
@@ -238,10 +323,7 @@ onMounted(async () => {
               <div class="col-md-6 mb-3">
                 <label class="form-label">Label setlist (teks dari PDF)</label>
                 <input v-model="form.setlistLabel" type="text" class="form-control" />
-              </div>
-              <div class="col-md-6 mb-3">
-                <label class="form-label">Urutan</label>
-                <input v-model.number="form.sortOrder" type="number" class="form-control" />
+                <small class="text-muted">Urutan tampil diatur otomatis oleh sistem.</small>
               </div>
             </div>
 
@@ -252,9 +334,27 @@ onMounted(async () => {
 
             <div class="mb-3">
               <label class="form-label">Lagu</label>
+              <input
+                v-model="songSearch"
+                type="search"
+                class="form-control form-control-sm mb-2"
+                placeholder="Cari lagu yang sudah ada…"
+              />
+              <div class="d-flex gap-2 mb-2">
+                <input
+                  v-model="newSongTitle"
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="Tambah lagu baru…"
+                  @keydown.enter.prevent="addSong"
+                />
+                <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" @click="addSong">
+                  Tambah
+                </button>
+              </div>
               <div class="pick-list">
                 <button
-                  v-for="s in meta?.songs ?? []"
+                  v-for="s in filteredSongs"
                   :key="s.id"
                   type="button"
                   class="pick-list__item"
@@ -263,15 +363,52 @@ onMounted(async () => {
                 >
                   {{ s.title }}
                 </button>
+                <button
+                  v-for="title in customSongTitles"
+                  :key="`new-${title}`"
+                  type="button"
+                  class="pick-list__item active pick-list__item--custom"
+                  title="Klik untuk menghapus dari daftar baru"
+                  @click="removeCustomSong(title)"
+                >
+                  {{ title }} <span aria-hidden="true">×</span>
+                </button>
+                <span v-if="!filteredSongs.length && !customSongTitles.length" class="pick-list__empty">
+                  Tidak ada lagu yang cocok. Tambahkan lewat kolom di atas.
+                </span>
               </div>
-              <small class="text-muted">Klik untuk memilih / membatalkan lagu.</small>
+              <small class="text-muted">
+                Cari dulu sebelum menambah. Judul baru otomatis dibuat saat disimpan.
+              </small>
             </div>
 
             <div class="mb-3">
               <label class="form-label">Member</label>
+              <input
+                v-model="memberSearch"
+                type="search"
+                class="form-control form-control-sm mb-2"
+                placeholder="Cari member yang sudah ada…"
+              />
+              <div class="d-flex gap-2 mb-2">
+                <input
+                  v-model="newMemberName"
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="Tambah member baru…"
+                  @keydown.enter.prevent="addMember"
+                />
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary text-nowrap"
+                  @click="addMember"
+                >
+                  Tambah
+                </button>
+              </div>
               <div class="pick-list">
                 <button
-                  v-for="m in meta?.members ?? []"
+                  v-for="m in filteredMembers"
                   :key="m.id"
                   type="button"
                   class="pick-list__item"
@@ -280,7 +417,26 @@ onMounted(async () => {
                 >
                   {{ m.name }}
                 </button>
+                <button
+                  v-for="name in customMemberNames"
+                  :key="`new-${name}`"
+                  type="button"
+                  class="pick-list__item active pick-list__item--custom"
+                  title="Klik untuk menghapus dari daftar baru"
+                  @click="removeCustomMember(name)"
+                >
+                  {{ name }} <span aria-hidden="true">×</span>
+                </button>
+                <span
+                  v-if="!filteredMembers.length && !customMemberNames.length"
+                  class="pick-list__empty"
+                >
+                  Tidak ada member yang cocok. Tambahkan lewat kolom di atas.
+                </span>
               </div>
+              <small class="text-muted">
+                Cari dulu sebelum menambah. Nama baru otomatis dibuat saat disimpan.
+              </small>
             </div>
 
             <div class="d-flex gap-2">
@@ -358,5 +514,16 @@ onMounted(async () => {
   background: var(--bs-primary, #1677ff);
   border-color: var(--bs-primary, #1677ff);
   color: #fff;
+}
+
+.pick-list__item--custom span {
+  margin-left: 4px;
+  opacity: 0.85;
+}
+
+.pick-list__empty {
+  padding: 4px 2px;
+  font-size: 12px;
+  color: var(--bs-secondary-color, #6c757d);
 }
 </style>

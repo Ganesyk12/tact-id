@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import {
   adminEventApi,
   adminEventCategoryApi,
@@ -7,18 +7,32 @@ import {
   type AdminEventCategory,
   type EventInput,
 } from '@/lib/adminAuth'
+import { assetUrl } from '@/lib/asset'
 import { formatDateOnly, formatDateTimeWIB, toWibDateTimeInput, wibInputToIso } from '@/lib/datetime'
 
 const items = ref<AdminEvent[]>([])
 const meta = ref({ total: 0, page: 1, totalPages: 1 })
 const categories = ref<AdminEventCategory[]>([])
-const performances = ref<{ id: number; label: string }[]>([])
+const performances = ref<{ id: number; label: string; note: string | null }[]>([])
 const category = ref('')
 const q = ref('')
 const loading = ref(false)
 const saving = ref(false)
 const error = ref<string | null>(null)
 const notice = ref<string | null>(null)
+
+// Status performance master untuk panduan setup event.
+const masterCategoryLabels = computed(() =>
+  categories.value
+    .filter((c) => c.key && performances.value.some((p) => p.note === c.key))
+    .map((c) => c.label),
+)
+
+const missingCategoryLabels = computed(() =>
+  categories.value
+    .filter((c) => c.key && !performances.value.some((p) => p.note === c.key))
+    .map((c) => c.label),
+)
 
 // Form event (inline)
 const editingId = ref<number | null>(null)
@@ -117,10 +131,6 @@ async function save() {
   notice.value = null
   if (!form.value.categoryId) {
     error.value = 'Kategori event wajib dipilih.'
-    return
-  }
-  if (form.value.title.trim().length < 3) {
-    error.value = 'Judul event minimal 3 karakter.'
     return
   }
 
@@ -381,8 +391,17 @@ onMounted(async () => {
                 </select>
               </div>
               <div class="col-md-8 mb-3">
-                <label class="form-label">Judul *</label>
-                <input v-model="form.title" type="text" class="form-control" required />
+                <label class="form-label">Judul (opsional)</label>
+                <input
+                  v-model="form.title"
+                  type="text"
+                  class="form-control"
+                  placeholder="Kosongkan untuk otomatis dari performance"
+                />
+                <small class="text-muted d-block mt-1">
+                  Kalau dikosongkan, judul diambil dari <code>performance.name</code> yang
+                  ditautkan (fallback ke label kategori).
+                </small>
               </div>
             </div>
 
@@ -411,7 +430,17 @@ onMounted(async () => {
                   v-model="form.imageUrl"
                   type="text"
                   class="form-control"
-                  placeholder="/images/…"
+                  placeholder="/images/… atau https://r2.domain/…"
+                />
+                <small class="text-muted d-block mt-1">
+                  Bisa path lokal (<code>/images/hero.webp</code>) atau URL penuh
+                  (<code>https://r2.domain/hero.webp</code>).
+                </small>
+                <img
+                  v-if="form.imageUrl.trim()"
+                  :src="assetUrl(form.imageUrl.trim())"
+                  alt="Preview gambar event"
+                  class="event-img-preview mt-2"
                 />
               </div>
             </div>
@@ -451,6 +480,41 @@ onMounted(async () => {
     <div class="col-12">
       <div class="card">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">
+          <span class="event-guide">
+            <button
+              type="button"
+              class="event-guide__trigger"
+              aria-label="Panduan setup event"
+              aria-describedby="event-guide-tip"
+            >
+              <i class="ti ti-info-circle"></i>
+            </button>
+            <span id="event-guide-tip" role="tooltip" class="event-guide__tip">
+              <strong class="d-block mb-1">Panduan setup event</strong>
+              <span class="d-block mb-2">
+                Satu performance master mewakili satu tipe event. Event cukup menyimpan jadwal
+                mulai/selesai per sesi.
+              </span>
+              <span class="d-block mb-1">1. Pastikan kategori punya performance master (note = key).</span>
+              <span class="d-block mb-1">2. Isi tanggal mulai &amp; selesai tiap sesi.</span>
+              <span class="d-block mb-2">
+                3. Kolom performance boleh dikosongkan — otomatis ditautkan jika master tersedia.
+              </span>
+
+              <span v-if="masterCategoryLabels.length" class="d-block text-success-emphasis">
+                ✓ Master tersedia: {{ masterCategoryLabels.join(', ') }}
+              </span>
+              <span v-if="missingCategoryLabels.length" class="d-block text-warning-emphasis">
+                ⚠ Belum ada master: {{ missingCategoryLabels.join(', ') }} — lakukan setup atau
+                biarkan kosong.
+              </span>
+              <span v-if="!masterCategoryLabels.length && !missingCategoryLabels.length" class="d-block">
+                Belum ada performance master. Lakukan setup dulu, atau simpan event tanpa tautan
+                (dikosongkan).
+              </span>
+            </span>
+          </span>
+
           <select v-model="category" class="form-select form-select-sm" style="max-width: 200px">
             <option value="">Semua kategori</option>
             <option v-for="c in categories" :key="c.id" :value="String(c.id)">{{ c.label }}</option>
@@ -564,5 +628,79 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.event-img-preview {
+  display: block;
+  max-width: 220px;
+  max-height: 130px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line, #dbe1ea);
+}
+
+.event-guide {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.event-guide__trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line, #dbe1ea);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted, #6b7280);
+  font-size: 16px;
+  line-height: 1;
+  cursor: help;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.event-guide__trigger:hover,
+.event-guide__trigger:focus-visible {
+  color: var(--accent, #4f46e5);
+  border-color: var(--accent, #4f46e5);
+  background: rgba(79, 70, 229, 0.08);
+  outline: none;
+}
+
+.event-guide__tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: min(360px, 82vw);
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #1f2937;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.28);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s;
+  pointer-events: none;
+}
+
+.event-guide:hover .event-guide__tip,
+.event-guide:focus-within .event-guide__tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
 }
 </style>

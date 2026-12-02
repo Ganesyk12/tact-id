@@ -16,6 +16,16 @@ const q = ref('')
 const loading = ref(false)
 const error = ref<string | null>(null)
 
+const THEATER_LABELS: Record<string, string> = {
+  theater: 'Theater',
+  'theater-fx': 'Theater FX',
+  'theater-temp': 'Theater Sementara',
+}
+
+function theaterLabel(type: string | null): string {
+  return type ? (THEATER_LABELS[type] ?? type) : ''
+}
+
 async function load(page = 1) {
   loading.value = true
   error.value = null
@@ -123,7 +133,10 @@ onMounted(async () => {
                 <td>
                   <span class="badge bg-light-primary">{{ item.category.label }}</span>
                 </td>
-                <td class="text-muted small">{{ item.section ?? '—' }}</td>
+                <td class="text-muted small">
+                  {{ item.section ?? '—' }}
+                  <span v-if="item.theaterType" class="d-block">{{ theaterLabel(item.theaterType) }}</span>
+                </td>
                 <td>
                   <strong>{{ item.name ?? item.stageType ?? '—' }}</strong>
                   <span v-if="item.location || item.channel" class="d-block text-muted small">

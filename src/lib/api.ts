@@ -42,6 +42,7 @@ export type RekapArchiveItem = { key: string; label: string; fileUrl: string }
 export type RekapPerformance = {
   id: number
   section: string | null
+  theaterType: string | null
   name: string | null
   stageType: string | null
   performedAt: string | null
@@ -67,10 +68,13 @@ export type RekapCategoryBase = {
 
 export type RekapSectionMeta = { key: string; label: string; total: number }
 
+export type RekapTheaterType = { type: string; count: number }
+
 // GET /api/rekap (daftar kategori)
 export type RekapCategory = RekapCategoryBase & {
   total: number
   sections: { key: string; label: string }[]
+  theaterTypes: RekapTheaterType[]
 }
 
 // GET /api/rekap/:key (meta kategori + section tanpa baris)
@@ -148,4 +152,65 @@ export async function getSchedule(
     `/schedule?${params}`,
   )
   return data.events
+}
+
+// ---- Events (publik) ----
+export type PublicEventCategory = {
+  id: number
+  key: string | null
+  label: string
+}
+
+export type PublicEventPerformance = {
+  id: number
+  name: string | null
+  stageType: string | null
+  performedAt: string | null
+  category: { key: string | null; label: string }
+  setlist: { id: number; title: string } | null
+}
+
+export type PublicEvent = {
+  id: number
+  title: string
+  imageUrl: string | null
+  startsAt: string | null
+  endsAt: string | null
+  location: string | null
+  isPublished: boolean
+  category: PublicEventCategory
+  performance: PublicEventPerformance | null
+}
+
+/** GET /api/events?upcoming=1 */
+export async function getEvents(upcoming = false): Promise<PublicEvent[]> {
+  const data = await apiGet<{ items: PublicEvent[] }>(`/events${upcoming ? '?upcoming=1' : ''}`)
+  return data.items
+}
+
+// ---- Kartu event (satu performance = satu tipe event) ----
+export type EventPerformanceSession = {
+  id: number
+  title: string
+  imageUrl: string | null
+  startsAt: string | null
+  endsAt: string | null
+  location: string | null
+}
+
+export type EventPerformanceCard = {
+  id: number
+  section: string | null
+  name: string | null
+  performedAt: string | null
+  endDate: string | null
+  note: string | null
+  category: PublicEventCategory
+  events: EventPerformanceSession[]
+}
+
+/** GET /api/event-performances — performance dengan note (video-call, meet-greet, 2-shot, ...) */
+export async function getEventPerformances(): Promise<EventPerformanceCard[]> {
+  const data = await apiGet<{ items: EventPerformanceCard[] }>('/event-performances')
+  return data.items
 }
