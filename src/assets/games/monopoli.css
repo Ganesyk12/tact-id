@@ -263,13 +263,15 @@
 .g-monopoli #diceBox {
 
   position:absolute;
-  top:48%;
+  top:34%;
   left:50%;
   transform:translate(-50%,-50%);
   background:white;
   padding:12px 22px;
   font-size:4vmin;
   border-radius:12px;
+  text-align:center;
+  white-space:nowrap;
   opacity:0;
   transition:opacity .2s;
   pointer-events:none;
@@ -300,9 +302,9 @@
 .g-monopoli #rollBtn {
 
     position:absolute;
-    bottom: 20%;
+    top:50%;
     left:50%;
-    transform:translateX(-50%);
+    transform:translate(-50%,-50%);
     padding:10px 25px;
     border:none;
     background:#27ae60;
@@ -310,6 +312,7 @@
     border-radius:12px;
     cursor:pointer;
     font-size:2.2vmin;
+    text-align:center;
     z-index:50;
 
 }
@@ -414,21 +417,22 @@
  position: relative; 
 }
 .g-monopoli .playerHUD {
-
     position: absolute;
-    background: rgba(255, 255, 255, 0.88);
-    padding: 10px 12px;
-    border-radius: 12px;
-    width: 85px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 9px 11px 10px;
+    border-radius: 14px;
+    width: 142px;
     font-size: 12px;
-    line-height: 1.3;
+    line-height: 1.25;
     text-align: left;
-    border: 1px solid rgba(0,0,0,0.2);
-    backdrop-filter: blur(6px);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    backdrop-filter: blur(8px);
     pointer-events: none;
     /* di atas sel papan supaya tidak terlihat tertimpa */
     z-index: 30;
-
+    color: #111;
+    transition: box-shadow 0.18s, transform 0.18s, background 0.18s, border-color 0.18s;
 }
 /* 4 pojok, tapi digeser masuk ke area tengah papan (skala mengikuti ukuran papan) */
 .g-monopoli .playerHUD.p1 {
@@ -443,57 +447,119 @@
 .g-monopoli .playerHUD.p4 {
  bottom: 15%; right: 15%; 
 }
-.g-monopoli .playerHUD {
 
-    transition: 0.25s;
-
+/* Isi kartu HUD */
+.g-monopoli .hud-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+    font-weight: 800;
+    font-size: 12.5px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
 }
-.g-monopoli .player-active-1 {
-
-    border: 4px solid #00c853;
-    box-shadow: 0 0 15px #00e676;
-    background: rgba(0, 200, 83, 0.15);
-    border-radius: 10px;
-
+.g-monopoli .hud-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: var(--hud-color, #94a3b8);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 0 0 3px var(--hud-color, #94a3b8);
 }
-.g-monopoli .player-active-2 {
-
-    border: 4px solid #2962ff;
-    box-shadow: 0 0 15px #448aff;
-    background: rgba(41, 98, 255, 0.15);
-    border-radius: 10px;
-
+.g-monopoli .hud-name-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-.g-monopoli .player-active-3 {
-
-    border: 4px solid #d50000;
-    box-shadow: 0 0 15px #ff1744;
-    background: rgba(213, 0, 0, 0.15);
-    border-radius: 10px;
-
+.g-monopoli .hud-tag,
+.g-monopoli .hud-badge-bankrupt {
+    margin-left: auto;
+    flex: 0 0 auto;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    border-radius: 6px;
+    padding: 2px 5px;
+    line-height: 1.2;
 }
-.g-monopoli .player-active-4 {
-
-    border: 4px solid #ffd600;
-    box-shadow: 0 0 15px #ffea00;
-    background: rgba(255, 214, 0, 0.2);
-    border-radius: 10px;
-
+.g-monopoli .hud-tag {
+    color: #64748b;
+    background: rgba(100, 116, 139, 0.14);
+}
+.g-monopoli .hud-badge-bankrupt {
+    color: #b91c1c;
+    background: rgba(220, 38, 38, 0.14);
+}
+.g-monopoli .hud-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.g-monopoli .hud-stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+}
+.g-monopoli .hud-ico {
+    width: 14px;
+    flex: 0 0 auto;
+    text-align: center;
+    font-size: 11px;
+}
+.g-monopoli .hud-val {
+    margin-left: auto;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #0f172a;
+}
+.g-monopoli .hud-stat--money .hud-val {
+ color: #16a34a; 
+}
+.g-monopoli .hud-stat--asset .hud-val {
+ color: #2563eb; 
+}
+.g-monopoli .hud-stat--debt .hud-val {
+ color: #dc2626; 
+}
+.g-monopoli .hud-stat--debt.is-zero .hud-val {
+ color: #94a3b8; 
 }
 .g-monopoli .hud-base-1 {
- background: rgba(255,118,117,0.18); border-color: rgba(255,118,117,0.35); 
+ background: rgba(255,118,117,0.16); border-color: rgba(255,118,117,0.35); --hud-color: #ff7675; 
 }
 .g-monopoli .hud-base-2 {
- background: rgba(116,185,255,0.18); border-color: rgba(116,185,255,0.35); 
+ background: rgba(116,185,255,0.16); border-color: rgba(116,185,255,0.35); --hud-color: #74b9ff; 
 }
 .g-monopoli .hud-base-3 {
- background: rgba(85,239,196,0.18); border-color: rgba(85,239,196,0.35); 
+ background: rgba(85,239,196,0.16); border-color: rgba(85,239,196,0.35); --hud-color: #2ecc8f; 
 }
 .g-monopoli .hud-base-4 {
- background: rgba(255,234,167,0.20); border-color: rgba(255,234,167,0.35); 
+ background: rgba(255,234,167,0.22); border-color: rgba(255,234,167,0.45); --hud-color: #e0b400; 
 }
-.g-monopoli .playerHUD {
- color: #111; transition: box-shadow .18s, transform .18s, background .18s; 
+.g-monopoli .player-active-1 {
+    border-color: #00c853;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 0 2px rgba(0, 200, 83, 0.45), 0 10px 22px rgba(0, 200, 83, 0.25);
+}
+.g-monopoli .player-active-2 {
+    border-color: #2962ff;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 0 2px rgba(41, 98, 255, 0.45), 0 10px 22px rgba(41, 98, 255, 0.25);
+}
+.g-monopoli .player-active-3 {
+    border-color: #d50000;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 0 2px rgba(213, 0, 0, 0.45), 0 10px 22px rgba(213, 0, 0, 0.25);
+}
+.g-monopoli .player-active-4 {
+    border-color: #e0b400;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 0 2px rgba(255, 214, 0, 0.55), 0 10px 22px rgba(255, 214, 0, 0.3);
 }
 .g-monopoli .playerHUD.dim {
  opacity: 0.85; filter: none; transform: scale(1); 
@@ -502,21 +568,46 @@
 .g-monopoli .player-active-2,
 .g-monopoli .player-active-3,
 .g-monopoli .player-active-4 {
-
     opacity: 1;
     transform: scale(1.03);
-
+}
+.g-monopoli .playerHUD.is-bankrupt {
+    opacity: 0.55;
+    filter: grayscale(100%);
 }
 @media (max-width: 768px) {
 .g-monopoli .playerHUD {
-
-        width: 65px;
-        font-size: 10px;
-        padding: 6px 8px;
-        line-height: 1.1;
-        border-radius: 8px;
-        transform: scale(0.9); 
-    
+        width: 94px;
+        font-size: 9px;
+        padding: 6px 7px 7px;
+        line-height: 1.2;
+        border-radius: 9px;
+}
+.g-monopoli .hud-name {
+        font-size: 9px;
+        gap: 4px;
+        padding-bottom: 3px;
+        margin-bottom: 3px;
+}
+.g-monopoli .hud-dot {
+        width: 6px;
+        height: 6px;
+}
+.g-monopoli .hud-tag,
+.g-monopoli .hud-badge-bankrupt {
+        font-size: 7px;
+        padding: 1px 3px;
+}
+.g-monopoli .hud-stats {
+        gap: 2px;
+}
+.g-monopoli .hud-stat {
+        font-size: 8.5px;
+        gap: 3px;
+}
+.g-monopoli .hud-ico {
+        width: 10px;
+        font-size: 8.5px;
 }
 .g-monopoli .playerHUD.p1 {
  top: 45px; left: 45px; 
@@ -530,8 +621,6 @@
 .g-monopoli .playerHUD.p4 {
  bottom: 45px; right: 45px; 
 }
-
-
 }
 .g-monopoli .star {
 
@@ -640,5 +729,105 @@
   .g-monopoli .board {
     width: 96vmin;
     height: 96vmin;
+  }
+}
+
+/* ======================= 2S ROULETTE CAPTURE ======================= */
+.g-monopoli .roulette-capture-stage {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.g-monopoli .roulette-shot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.g-monopoli .roulette-shot video,
+.g-monopoli .roulette-shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #000;
+}
+.g-monopoli .roulette-shot__tag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.g-monopoli .roulette-capture-preview {
+  display: none;
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  border-radius: 12px;
+  margin: 0 auto;
+}
+.g-monopoli .roulette-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.g-monopoli .roulette-btn {
+  display: inline-flex;
+  width: 100%;
+  max-width: 300px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+.g-monopoli .roulette-btn:active {
+  transform: scale(0.97);
+}
+.g-monopoli .roulette-btn--capture {
+  background: #d6336c;
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(214, 51, 108, 0.3);
+}
+.g-monopoli .roulette-btn--ghost {
+  background: #eef2f7;
+  color: #334155;
+}
+.g-monopoli .roulette-btn--close {
+  background: #e74c3c;
+  color: #fff;
+}
+.g-monopoli .roulette-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (max-width: 520px) {
+  .g-monopoli #rouletteResultPopup {
+    padding: 12px;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .g-monopoli .roulette-actions {
+    gap: 8px;
+  }
+  .g-monopoli .roulette-btn {
+    max-width: 100%;
+    padding: 10px 14px;
+    font-size: 13px;
   }
 }

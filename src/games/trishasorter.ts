@@ -405,7 +405,7 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
   }
 
   function defaultShareCaption() {
-    return 'My Top 3 Trisha photos from Trisha Sorter! 💗 #TrishaSorter #Trishelca'
+    return 'My Top 10 Trisha photos from Trisha Sorter! 💗 #TrishaSorter #Trishelca'
   }
 
   function shareCaption() {
@@ -498,23 +498,27 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
 
     ctx.fillStyle = '#241a2e'
     ctx.font = `800 64px ${FONT}`
-    ctx.fillText('My Top 3', W / 2, 152)
+    ctx.fillText('My Top 10', W / 2, 142)
 
     ctx.fillStyle = '#72677d'
     ctx.font = `400 26px ${FONT}`
-    ctx.fillText('Hasil sortir foto Trisha favoritku', W / 2, 204)
+    ctx.fillText('Hasil sortir foto Trisha favoritku', W / 2, 210)
 
     const top = lastRanking.slice(0, 3)
     const photos = await Promise.all(top.map(([foto]) => loadPhoto(foto)))
 
-    const baseY = 955
+    // Peringkat 4-10 ditampilkan sebagai baris thumbnail di bawah podium
+    const extras = lastRanking.slice(3, 10)
+    const extraPhotos = await Promise.all(extras.map(([foto]) => loadPhoto(foto)))
+
+    const baseY = 885
     const blocks = [
       {
         place: 1,
         x: 397,
         w: 286,
         cardH: 376,
-        blockH: 175,
+        blockH: 150,
         from: '#ffd979',
         to: '#e2a400',
         badge: '#e2a400',
@@ -524,7 +528,7 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
         x: 115,
         w: 248,
         cardH: 325,
-        blockH: 130,
+        blockH: 110,
         from: '#dde5f1',
         to: '#93a2b8',
         badge: '#94a3b8',
@@ -534,7 +538,7 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
         x: 717,
         w: 248,
         cardH: 325,
-        blockH: 100,
+        blockH: 85,
         from: '#eab894',
         to: '#bf7c4c',
         badge: '#bf7c4c',
@@ -552,8 +556,8 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
       ctx.fill()
 
       ctx.fillStyle = 'rgba(255, 255, 255, 0.94)'
-      ctx.font = `800 ${b.place === 1 ? 46 : 38}px ${FONT}`
-      ctx.fillText(`#${b.place}`, b.x + b.w / 2, topY + b.blockH * 0.54)
+      ctx.font = `800 ${b.place === 1 ? 40 : 33}px ${FONT}`
+      ctx.fillText(`#${b.place}`, b.x + b.w / 2, topY + b.blockH * 0.5)
     })
 
     // Kartu foto
@@ -600,26 +604,64 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
       ctx.fillText(String(b.place), cx, cy + 1)
     })
 
-    const total = lastRanking.length
-    ctx.fillStyle = '#72677d'
-    ctx.font = `500 26px ${FONT}`
-    ctx.fillText(`${total} foto diurutkan`, W / 2, 1030)
+    // Baris 7 foto peringkat 4-10
+    if (extras.length) {
+      const extraGap = 12
+      const extraW = (W - 120 - extraGap * 6) / 7
+      const extraCardH = 192
+      const extraY = 900
+      const rowW = extraW * extras.length + extraGap * (extras.length - 1)
+      const startX = (W - rowW) / 2
+      const pad = 5
+
+      extras.forEach(([foto], i) => {
+        const x = startX + i * (extraW + extraGap)
+
+        ctx.save()
+        ctx.shadowColor = 'rgba(180, 55, 105, 0.16)'
+        ctx.shadowBlur = 16
+        ctx.shadowOffsetY = 8
+        ctx.fillStyle = '#ffffff'
+        roundedPath(ctx, x, extraY, extraW, extraCardH, 14)
+        ctx.fill()
+        ctx.restore()
+
+        const ix = x + pad
+        const iy = extraY + pad
+        const iw = extraW - pad * 2
+        const ih = extraCardH - pad * 2
+
+        ctx.save()
+        roundedPath(ctx, ix, iy, iw, ih, 9)
+        ctx.clip()
+        ctx.fillStyle = '#fde7ef'
+        ctx.fillRect(ix, iy, iw, ih)
+        drawCover(ctx, extraPhotos[i], ix, iy, iw, ih)
+        ctx.restore()
+
+        ctx.fillStyle = '#b23a67'
+        ctx.font = `700 22px ${FONT}`
+        ctx.fillText(`#${i + 4}`, x + extraW / 2, extraY + extraCardH + 22)
+      })
+    }
 
     ctx.fillStyle = '#241a2e'
     ctx.font = `600 26px ${FONT}`
-    ctx.fillText('Coba dan sortir foto trisha favoritmu disini', W / 2, 1078)
+    ctx.fillText('Coba dan sortir foto trisha favoritmu disini', W / 2, 1160)
 
     ctx.fillStyle = '#d6336c'
     ctx.font = `800 32px ${FONT}`
-    ctx.fillText(`${publicShareHost()}/game/trishasorter`, W / 2, 1128)
+    ctx.fillText(`${publicShareHost()}/game/trishasorter`, W / 2, 1204)
 
     ctx.fillStyle = '#b23a67'
     ctx.font = `600 24px ${FONT}`
-    ctx.fillText('#TrishaSorter   #Trishelca', W / 2, 1180)
+    ctx.fillText('#TrishaSorter   #Trishelca', W / 2, 1248)
 
+    ctx.textAlign = 'right'
     ctx.fillStyle = '#a08fa8'
     ctx.font = `500 20px ${FONT}`
-    ctx.fillText('TACT.id · Fansite Jazzlyn Trisha', W / 2, 1298)
+    ctx.fillText('TACT.id · Fansite Jazzlyn Trisha', W - 44, 1318)
+    ctx.textAlign = 'center'
 
     return canvas.toDataURL('image/png')
   }
@@ -638,7 +680,7 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
     if (!shareDataUrl) return
     const a = document.createElement('a')
     a.href = shareDataUrl
-    a.download = 'trisha-sorter-top3.png'
+    a.download = 'trisha-sorter-top10.png'
     document.body.appendChild(a)
     a.click()
     a.remove()
@@ -674,7 +716,7 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
       ) {
         return false
       }
-      const image = dataUrlToFile(shareDataUrl, 'trisha-sorter-top3.png')
+      const image = dataUrlToFile(shareDataUrl, 'trisha-sorter-top10.png')
       await navigator.clipboard.write([
         new ClipboardItem({
           'image/png': image,
@@ -735,7 +777,7 @@ export function mountGame(handlers: Record<string, any> = {}): Record<string, an
     const platform = kind === 'x' ? 'X' : kind === 'instagram' ? 'Instagram' : 'Threads'
     const caption = shareCaption()
     const url = shareGameUrl()
-    const file = dataUrlToFile(shareDataUrl, 'trisha-sorter-top3.png')
+    const file = dataUrlToFile(shareDataUrl, 'trisha-sorter-top10.png')
 
     const canShareFiles =
       typeof navigator.share === 'function' &&

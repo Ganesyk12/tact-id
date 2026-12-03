@@ -1,6 +1,19 @@
 
 // @ts-nocheck
 /* Auto-generated from monopoli.html — jangan diedit manual, regenerate via scripts. */
+
+// URL publik situs untuk teks di gambar capture. Sumber: env `VITE_PUBLIC_URL`
+// (atau `PUBLIC_URL` yang di-map lewat vite.config.ts). Kalau kosong, pakai
+// origin saat runtime.
+const PUBLIC_BASE = String(
+  import.meta.env.VITE_PUBLIC_URL || import.meta.env.PUBLIC_URL || '',
+).replace(/\/+$/, '')
+
+function publicShareHost(): string {
+  const base = PUBLIC_BASE || (typeof window !== 'undefined' ? window.location.origin : '')
+  return base.replace(/^https?:\/\//, '').replace(/\/+$/, '')
+}
+
 export function mountGame(handlers: Record<string, any> = {}): Record<string, any> {
   const __ivs = new Set()
   const __rafs = new Set()
@@ -123,16 +136,38 @@ function showMultiplayer() {
     document.getElementById("multiplayerOptions").style.display = "flex";
 }
 
+/* Nama pemain singkat & acak supaya tiap sesi terasa berbeda */
+const shortPlayerNames = [
+    "Ayu", "Bima", "Citra", "Dewi", "Eka", "Fajar", "Gita", "Hana",
+    "Indra", "Joko", "Kiki", "Lala", "Mira", "Nanda", "Oka", "Putri",
+    "Raka", "Sari", "Tio", "Vina"
+];
+
+function randomPlayerNames(count) {
+    const pool = shortPlayerNames.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    const names = [];
+    while (names.length < count) {
+        const base = pool[names.length % pool.length];
+        const round = Math.floor(names.length / pool.length);
+        names.push(round ? base + " " + (round + 1) : base);
+    }
+    return names;
+}
+
 function startCPU(n) {
-    let names = ["Player 1"];
-    for (let i = 1; i <= n; i++) names.push("CPU " + i);
-    startGame(names);
+    // Pemain pertama manusia, sisanya komputer (nama tetap acak & singkat)
+    const names = randomPlayerNames(n + 1);
+    const cpuFlags = names.map((_, i) => i > 0);
+    startGame(names, cpuFlags);
 }
 
 function startMultiplayer(n) {
-    let names = [];
-    for (let i = 1; i <= n; i++) names.push("Player " + i);
-    startGame(names);
+    startGame(randomPlayerNames(n));
 }
 
 
@@ -140,18 +175,19 @@ function startMultiplayer(n) {
 let players = [];
 let currentTurn = 0;
 
-function startGame(names) {
+function startGame(names, cpuFlags) {
     document.getElementById("menu").style.display = "none";
     document.getElementById("gameWrapper").style.display = "flex";
     board.style.display = "grid";
 
-    setupPlayers(names);
+    setupPlayers(names, cpuFlags || []);
 }
 
 
 /* ======================= PLAYER SETUP ======================= */
-function setupPlayers(names) {
+function setupPlayers(names, cpuFlags) {
     players = [];
+    const flags = cpuFlags || [];
 
     names.forEach((name, i) => {
         players.push({
@@ -161,7 +197,7 @@ function setupPlayers(names) {
             assets: 0,
             debt: 0,
             inJail: false,
-            isCPU: name.includes("CPU"),
+            isCPU: flags[i] === true || /\bCPU\b/i.test(name),
             token: makeToken(i)
         });
     });
@@ -268,8 +304,8 @@ function movePlayer(steps) {
     let interval = __iv(() => {
         // Sebelum bergerak, cek apakah NEXT langkah akan melewati GO
         if ((p.pos + 1) % 40 === 0) {
-            p.money += 200;     // 🎁 Tambah uang
-            updateAllHUD();     // Update tampilan
+            addPlayerMoney(p, 200);     // 🎁 Tambah uang (utang dilunasi dulu)
+            updateAllHUD();             // Update tampilan
         }
 
         p.pos = (p.pos + 1) % 40;
@@ -352,9 +388,9 @@ function checkTurn() {
 
 /* ======================= HUD HIGHLIGHT ======================= */
 function highlightHUD() {
-    players.forEach((_, i) => {
+    players.forEach((p, i) => {
         let hud = document.getElementById("hud" + (i + 1));
-        hud.className = `playerHUD p${i + 1} hud-base-${i + 1} dim`;
+        hud.className = `playerHUD p${i + 1} hud-base-${i + 1} dim` + (p.eliminated ? " is-bankrupt" : "");
     });
 
     let hud = document.getElementById("hud" + (currentTurn + 1));
@@ -504,7 +540,7 @@ function buyProperty(tile) {
     let p = players[currentTurn];
     let price = properties[tile].price;
 
-    p.money -= price;
+    spendPlayerMoney(p, price);
     p.assets += price;
     ownership[tile] = currentTurn;
 
@@ -529,27 +565,14 @@ let pendingOwner = null;
 
 function payRent(tile) {
     let owner = ownership[tile];
-    let renter = players[currentTurn];
     let fine = Math.floor(properties[tile].price * 1.5);
 
     pendingRent = fine;
     pendingOwner = owner;
     pendingRentTile = tile;
 
-    // Jika uang tidak cukup → langsung masuk popup jual aset dulu
-    if (renter.money < fine) {
-        openSellAssetPopup(currentTurn, fine, () => {
-            // setelah uang cukup → baru buka popup denda
-            document.getElementById("rentPopupText").innerHTML =
-                `Kamu masuk ke properti milik P${owner+1}<br>Denda: $${fine}`;
-            document.getElementById("rentPopup").style.display = "block";
-        });
-        return;
-    }
-
-    // Jika uang cukup → tampilkan popup denda normal
     document.getElementById("rentPopupText").innerHTML =
-        `Kamu masuk ke properti milik P${owner+1}<br>Denda: $${fine}`;
+        `Kamu masuk ke properti milik ${players[owner].name}<br>Denda: $${fine}`;
     document.getElementById("rentPopup").style.display = "block";
 }
 
@@ -558,44 +581,11 @@ function payRentFine() {
     let ownerPlayer = players[pendingOwner];
     let fine = pendingRent;
 
-    // Jika uang tidak cukup → buka popup jual aset
-    if (!chargeMoney(currentTurn, fine)) {
-
-        openSellAssetPopup(
-            currentTurn,
-            fine,
-            () => {   // fungsi ini dipanggil SETELAH uang cukup
-                chargeMoney(currentTurn, fine);
-                ownerPlayer.money += fine;
-                updateAllHUD();
-
-                document.getElementById("rentPopup").style.display = "none";
-
-                // CPU lanjut otomatis
-                if (renter.isCPU) {
-                    cpuTakeoverAfterRent(pendingRentTile);
-                    pendingRent = null;
-                    pendingOwner = null;
-                    return;
-                }
-
-                // PLAYER → buka popup takeover
-                openTakeoverPopup(pendingRentTile);
-
-                pendingRent = null;
-                pendingOwner = null;
-            }
-        );
-
-        // tutup rent popup SEMENTARA
-        document.getElementById("rentPopup").style.display = "none";
-        return;
-    }
-
-    // --- Uang cukup → bayar normal ---
-    ownerPlayer.money += fine;
-
+    // Bayar denda: kalau uang tunai kurang, kekurangannya jadi utang
+    spendPlayerMoney(renter, fine);
+    addPlayerMoney(ownerPlayer, fine);
     updateAllHUD();
+
     document.getElementById("rentPopup").style.display = "none";
 
     // --- CPU otomatis ambil alih ---
@@ -614,33 +604,91 @@ function payRentFine() {
 }
 
 /* ======================= HUD UPDATE ======================= */
+function escapeHudText(text) {
+    return String(text).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+function hudMoney(value) {
+    const n = Number(value) || 0;
+    return "$" + n.toLocaleString("id-ID");
+}
+
+function hudMarkup(p, i, bankrupt) {
+    const color = playerColors[i] || "#94a3b8";
+    const name = escapeHudText(p.name);
+    const tag = p.isCPU ? '<span class="hud-tag">CPU</span>' : "";
+    const head = `
+        <div class="hud-name">
+            <span class="hud-dot" style="--hud-color:${color}"></span>
+            <span class="hud-name-text">${name}</span>
+            ${bankrupt ? '<span class="hud-badge-bankrupt">BANKRUT</span>' : tag}
+        </div>`;
+
+    if (bankrupt) {
+        return head + `
+        <div class="hud-stats">
+            <div class="hud-stat hud-stat--money"><span class="hud-ico">💰</span><span class="hud-label">Uang</span><span class="hud-val">$0</span></div>
+            <div class="hud-stat hud-stat--asset"><span class="hud-ico">🏠</span><span class="hud-label">Aset</span><span class="hud-val">$0</span></div>
+            <div class="hud-stat hud-stat--debt is-zero"><span class="hud-ico">💸</span><span class="hud-label">Utang</span><span class="hud-val">$0</span></div>
+        </div>`;
+    }
+
+    return head + `
+        <div class="hud-stats">
+            <div class="hud-stat hud-stat--money"><span class="hud-ico">💰</span><span class="hud-label">Uang</span><span class="hud-val">${hudMoney(p.money)}</span></div>
+            <div class="hud-stat hud-stat--asset"><span class="hud-ico">🏠</span><span class="hud-label">Aset</span><span class="hud-val">${hudMoney(p.assets)}</span></div>
+            <div class="hud-stat hud-stat--debt${p.debt > 0 ? "" : " is-zero"}"><span class="hud-ico">💸</span><span class="hud-label">Utang</span><span class="hud-val">${hudMoney(p.debt)}</span></div>
+        </div>`;
+}
+
 function updateAllHUD() {
     players.forEach((p, i) => {
         let hud = document.getElementById("hud" + (i + 1));
+        if (!hud) return;
 
-        // Jika pemain bangkrut → tampilkan status BANKRUT
-        if (p.eliminated) {
-            hud.innerHTML =
-                `P${i+1} — <b style="color:red">BANKRUT</b><br>
-                 💰uang 0<br>
-                 🏠aset 0<br>
-                 💸utang 0`;
-
-            hud.style.opacity = 0.4;
-            hud.style.filter = "grayscale(100%)";
-            return;
-        }
-
-        // HUD normal
-        hud.innerHTML =
-            `P${i+1}<br>
-             💰uang ${p.money}<br>
-             🏠aset ${p.assets}<br>
-             💸utang ${p.debt}`;
-
-        hud.style.opacity = 1;
-        hud.style.filter = "none";
+        hud.classList.toggle("is-bankrupt", !!p.eliminated);
+        hud.style.opacity = p.eliminated ? 0.55 : 1;
+        hud.style.filter = p.eliminated ? "grayscale(100%)" : "none";
+        hud.innerHTML = hudMarkup(p, i, !!p.eliminated);
     });
+}
+
+/* ======================= SISTEM UANG & UTANG ======================= */
+// Uang tidak pernah minus. Kalau pengeluaran melebihi uang tunai,
+// kekurangannya otomatis dicatat sebagai utang.
+function spendPlayerMoney(p, amount) {
+    const total = Math.max(0, Number(amount) || 0);
+    if (total === 0) return 0;
+
+    if (p.money >= total) {
+        p.money -= total;
+        return 0;
+    }
+
+    const shortfall = total - Math.max(0, p.money);
+    p.money = 0;
+    p.debt += shortfall;
+    return shortfall;
+}
+
+// Semua pemasukan baru: lunasi utang dulu, sisanya baru masuk uang.
+function addPlayerMoney(p, amount) {
+    let sisa = Math.max(0, Number(amount) || 0);
+
+    if (sisa > 0 && p.debt > 0) {
+        const bayar = Math.min(p.debt, sisa);
+        p.debt -= bayar;
+        sisa -= bayar;
+    }
+
+    p.money += sisa;
+    return sisa;
 }
 
 /* ========== CPU RANDOM HELPER ========== */
@@ -671,7 +719,7 @@ function theaterAction(type) {
     let p = players[currentTurn];
 
 if (type === "show") {
-    p.money -= 200;
+    spendPlayerMoney(p, 200);
     updateAllHUD();
 
     // buka popup pilih show
@@ -680,13 +728,13 @@ if (type === "show") {
     return;
 }
 if (type === "roulette") {
-    p.money -= 100;
+    spendPlayerMoney(p, 100);
     updateAllHUD();
     closeTheaterPopup();
     openRoulettePopup();
     return;
 }
-    if (type === "gift") p.money -= 50;
+    if (type === "gift") spendPlayerMoney(p, 50);
 
     updateAllHUD();
     closeTheaterPopup();
@@ -724,7 +772,7 @@ function iceAction(type) {
     };
 
     // potong uang
-    p.money -= cost[type];
+    spendPlayerMoney(p, cost[type]);
     updateAllHUD();
 
     // tutup popup utama ICE
@@ -767,7 +815,7 @@ function idnAction(type) {
     let p = players[currentTurn];
 
     if (type === "main") {
-        p.money -= 80;
+        spendPlayerMoney(p, 80);
         updateAllHUD();
 
         closeIdnPopup();
@@ -776,7 +824,7 @@ function idnAction(type) {
     }
 
     if (type === "makan") {
-        p.money -= 80;
+        spendPlayerMoney(p, 80);
         updateAllHUD();
 
         closeIdnPopup();
@@ -785,7 +833,7 @@ function idnAction(type) {
     }
 
     if (type === "masak") {
-        p.money -= 80;
+        spendPlayerMoney(p, 80);
         updateAllHUD();
 
         closeIdnPopup();
@@ -819,9 +867,9 @@ function closeArenaPopup() {
 function arenaAction(type) {
     let p = players[currentTurn];
 
-    if (type === "vip") p.money -= 480;
-    if (type === "festival") p.money -= 55;
-    if (type === "seating") p.money -= 65;
+    if (type === "vip") spendPlayerMoney(p, 480);
+    if (type === "festival") spendPlayerMoney(p, 55);
+    if (type === "seating") spendPlayerMoney(p, 65);
 
     updateAllHUD();
     closeArenaPopup();
@@ -868,12 +916,8 @@ function closeJailPopup() {
 function jailPay() {
     const p = players[currentTurn];
 
-    if (p.money < 100) {
-        __alert("Uangmu tidak cukup!");
-        return;
-    }
-
-    p.money -= 100;
+    // Kalau uang tunai kurang, kekurangannya otomatis jadi utang
+    spendPlayerMoney(p, 100);
     p.inJail = false;
     jailWait[currentTurn] = 0;
 
@@ -976,7 +1020,7 @@ function fxAction(type) {
         gym: 150
     };
 
-    p.money -= cost[type];
+    spendPlayerMoney(p, cost[type]);
 
     updateAllHUD();
     closeFxPopup();
@@ -1087,7 +1131,7 @@ function openTaxPopup() {
 
 function payTax() {
     let p = players[currentTurn];
-    p.money -= 200;
+    spendPlayerMoney(p, 200);
 
     updateAllHUD();
     document.getElementById("taxPopup").style.display = "none";
@@ -1101,7 +1145,7 @@ function openGiftTaxPopup() {
 
 function claimTaxGift() {
     let p = players[currentTurn];
-    p.money += 100;
+    addPlayerMoney(p, 100);
     updateAllHUD();
 
     document.getElementById("giftTaxPopup").style.display = "none";
@@ -1156,25 +1200,25 @@ function closeFreeMovePopup() {
 /* ======================= DANA UMUM ======================= */
 const danaUmumCards = [
     { text: "Member kasih hadiah Photocard spesial 🎁\nKamu dapat $150", 
-      effect: (p) => { p.money += 150; updateAllHUD(); } 
+      effect: (p) => { addPlayerMoney(p, 150); updateAllHUD(); } 
     },
 
     { text: "Kamu menang kuis di Theater JKT48 👗\nKamu dapat $200", 
-      effect: (p) => { p.money += 200; updateAllHUD(); } 
+      effect: (p) => { addPlayerMoney(p, 200); updateAllHUD(); } 
     },
 
     { text: "Ongkos transport ke acara Handshake 🚕\nBayar $100", 
-      effect: (p) => { p.money -= 100; updateAllHUD(); } 
+      effect: (p) => { spendPlayerMoney(p, 100); updateAllHUD(); } 
     },
 
     { text: "Bayar biaya membership OFC JKT48 💳\nBayar $200", 
-      effect: (p) => { p.money -= 200; updateAllHUD(); } 
+      effect: (p) => { spendPlayerMoney(p, 200); updateAllHUD(); } 
     },
 
     { text: "Trip wisata ke Bali ✈\nPindah ke Bali dan dapat $100", 
       effect: (p) => { 
           p.pos = 15; 
-          p.money += 100; 
+          addPlayerMoney(p, 100); 
           moveTokenTo(15, p.token); 
           p.justTeleported = true; 
           updateAllHUD(); 
@@ -1198,15 +1242,15 @@ const danaUmumCards = [
     },
 
     { text: "Bank salah transfer ke kamu 🏦\nKamu dapat $250", 
-      effect: (p) => { p.money += 250; updateAllHUD(); } 
+      effect: (p) => { addPlayerMoney(p, 250); updateAllHUD(); } 
     },
 
     { text: "Bayar pajak jalan untuk renovasi kota 💸\nBayar $150", 
-      effect: (p) => { p.money -= 150; updateAllHUD(); } 
+      effect: (p) => { spendPlayerMoney(p, 150); updateAllHUD(); } 
     },
 
     { text: "Kamu jadi Fanbase Tergokil 2025 🌟\nKamu dapat $300", 
-      effect: (p) => { p.money += 300; updateAllHUD(); } 
+      effect: (p) => { addPlayerMoney(p, 300); updateAllHUD(); } 
     },
 ];
 
@@ -1249,7 +1293,7 @@ const kesempatanCards = [
     {
         text: "Pergi ke GO! 🎉\nAmbil $200 saat lewat",
         effect: (p) => {
-            if (p.pos > 0) p.money += 200;
+            if (p.pos > 0) addPlayerMoney(p, 200);
             p.pos = 0;
             moveTokenTo(0, p.token);
             p.justTeleported = true;
@@ -1259,7 +1303,7 @@ const kesempatanCards = [
     {
         text: "Advance ke FX Sudirman 🏙️\nJika lewat GO, dapat $200",
         effect: (p) => {
-            if (p.pos > 23) p.money += 200;
+            if (p.pos > 23) addPlayerMoney(p, 200);
             p.pos = 23;
             moveTokenTo(23, p.token);
             p.justTeleported = true;
@@ -1269,7 +1313,7 @@ const kesempatanCards = [
     {
         text: "Pergi ke Bank 💵\nSaat tiba tidak ada biaya",
         effect: (p) => {
-            if (p.pos > 13) p.money += 200;
+            if (p.pos > 13) addPlayerMoney(p, 200);
             p.pos = 13;
             moveTokenTo(13, p.token);
             p.justTeleported = true;
@@ -1289,33 +1333,33 @@ const kesempatanCards = [
 
     {
         text: "Kamu menjadi bintang tamu di Indonesia Arena ⭐\nDapat $240",
-        effect: (p) => { p.money += 240; }
+        effect: (p) => { addPlayerMoney(p, 240); }
     },
 
     {
         text: "Biaya perbaikan DSLR untuk foto member 📷\nBayar $150",
-        effect: (p) => { p.money -= 150; }
+        effect: (p) => { spendPlayerMoney(p, 150); }
     },
 
     {
         text: "Dapat undangan event spesial di Teater JKT48 🎤\nDapat $100",
-        effect: (p) => { p.money += 100; }
+        effect: (p) => { addPlayerMoney(p, 100); }
     },
 
     {
         text: "Kamu menang mini game di acara OFC 🎮\nDapat $180",
-        effect: (p) => { p.money += 180; }
+        effect: (p) => { addPlayerMoney(p, 180); }
     },
 
     {
         text: "Kalah battle game di FX Sudirman 😭\nBayar $80",
-        effect: (p) => { p.money -= 80; }
+        effect: (p) => { spendPlayerMoney(p, 80); }
     },
 
     {
         text: "Advance ke ICE BSD ❄️\nJika lewat GO, dapat $200",
         effect: (p) => {
-            if (p.pos > 38) p.money += 200;
+            if (p.pos > 38) addPlayerMoney(p, 200);
             p.pos = 38;
             moveTokenTo(38, p.token);
             p.justTeleported = true;
@@ -1390,12 +1434,7 @@ function confirmTakeover() {
     const p = players[currentTurn];
     const price = properties[tile].price;
 
-    if (p.money < price) {
-        __alert("Uang tidak cukup!");
-        return skipTakeover();
-    }
-
-    p.money -= price;
+    spendPlayerMoney(p, price);
     players[ownership[tile]].assets -= price;
     p.assets += price;
 
@@ -1518,7 +1557,7 @@ function cpuTakeoverAfterRent(tile) {
     // CPU cuma takeover kalau uangnya cukup
     if (cpu.money >= price) {
 
-        cpu.money -= price;
+        spendPlayerMoney(cpu, price);
         cpu.assets += price;
         players[oldOwner].assets -= price;
 
@@ -1548,7 +1587,7 @@ function cpuJailDecision() {
 
     // 2. Kalau uang cukup → bayar $100
     if (p.money >= 100) {
-        p.money -= 100;
+        spendPlayerMoney(p, 100);
         p.inJail = false;
         jailWait[currentTurn] = 0;
         updateAllHUD();
@@ -1573,95 +1612,21 @@ function cpuJailDecision() {
 let pendingPaymentAmount = 0;
 let pendingPaymentCallback = null;
 
-/* Cegah uang minus — kembalikan false kalau tidak cukup */
-function chargeMoney(playerIndex, amount) {
-    let p = players[playerIndex];
-
-    if (p.money >= amount) {
-        p.money -= amount;
-        updateAllHUD();
-        return true;
-    } else {
-        updateAllHUD();
-        return false;
-    }
-}
-
-/* Popup Jual Aset */
+/* Pembayaran: uang tunai dulu, sisanya jadi utang */
 function openSellAssetPopup(playerIndex, requiredAmount, callback) {
-
     let p = players[playerIndex];
 
-    // Jika uang pemain sudah cukup → langsung bayar tanpa jual aset
-    if (p.money >= requiredAmount) {
-        p.money -= requiredAmount;
-        updateAllHUD();
-        callback();
-        return;
-    }
+    spendPlayerMoney(p, requiredAmount);
+    updateAllHUD();
 
-    // ============================================
-    // 1. CPU: jual aset otomatis
-    // ============================================
-    if (p.isCPU) {
-        cpuAutoSell(playerIndex, requiredAmount, callback);
-        return;
-    }
-
-    // ============================================
-    // 2. Pemain manusia
-    // ============================================
-    pendingPaymentAmount = requiredAmount;
-    pendingPaymentCallback = callback;
-
-    let list = document.getElementById("assetList");
-    list.innerHTML = "";
-
-    // Daftar properti yang dimiliki pemain
-    let ownedTiles = Object.keys(ownership)
-        .filter(t => ownership[t] == playerIndex)
-        .map(t => parseInt(t));
-
-    // ============================================
-    // 3. Kalau tidak punya aset → tetap boleh bayar
-    //    (TIDAK LANGSUNG BANGKRUT)
-    // ============================================
-    if (ownedTiles.length === 0) {
-        // Izinkan uang menjadi negatif sementara
-        p.money -= requiredAmount;
-        updateAllHUD();
-        callback();
-        return;
-    }
-
-    // ============================================
-    // 4. Tampilkan property yang bisa dijual
-    //    (harga jual = 50% dari price)
-    // ============================================
-    ownedTiles.forEach(tile => {
-        let sellValue = Math.floor(properties[tile].price / 2);
-
-        let btn = document.createElement("button");
-        btn.textContent = `${properties[tile].name} — Jual $${sellValue}`;
-
-        btn.onclick = () => sellAsset(playerIndex, tile, btn, sellValue);
-
-        btn.style.display = "block";
-        btn.style.margin = "5px auto";
-        list.appendChild(btn);
-    });
-
-    // ============================================
-    // 5. Buka popup
-    // ============================================
-    document.getElementById("sellAssetPopup").style.display = "block";
+    if (typeof callback === "function") callback();
 }
 
 /* Proses menjual aset */
 function sellAsset(playerIndex, tile, button, sellValue) {
     let p = players[playerIndex];
 
-    p.money += sellValue;
+    addPlayerMoney(p, sellValue);
     p.assets -= properties[tile].price;
     ownership[tile] = null;
 
@@ -1685,7 +1650,7 @@ function sellAsset(playerIndex, tile, button, sellValue) {
     if (stillOwned.length === 0) {
         // izinkan pembayaran dengan uang yang ada (bisa minus)
         document.getElementById("sellAssetPopup").style.display = "none";
-        p.money -= pendingPaymentAmount;
+        spendPlayerMoney(p, pendingPaymentAmount);
         updateAllHUD();
         pendingPaymentCallback();
         return;
@@ -1744,7 +1709,7 @@ function cpuAutoSell(playerIndex, amountNeeded, onComplete) {
     let tile = ownedTiles[0];
 
     // CPU menjual aset termurah
-    p.money += properties[tile].price;
+    addPlayerMoney(p, properties[tile].price);
     p.assets -= properties[tile].price;
     ownership[tile] = null;
 
@@ -1758,26 +1723,9 @@ function cpuAutoSell(playerIndex, amountNeeded, onComplete) {
 function chargeMoney(playerIndex, amount, onComplete) {
     let p = players[playerIndex];
 
-    if (p.money >= amount) {
-        p.money -= amount;
-        updateAllHUD();
-        if (onComplete) onComplete();
-        return;
-    }
-
-    if (p.isCPU) {
-        cpuAutoSell(playerIndex, amount, () => {
-            p.money -= amount;
-            updateAllHUD();
-            if (onComplete) onComplete();
-        });
-        return;
-    }
-
-    pendingPaymentAmount = amount;
-    pendingPaymentCallback = onComplete;
-
-    openSellAssetPopup(playerIndex, amount, onComplete);
+    spendPlayerMoney(p, amount);
+    updateAllHUD();
+    if (onComplete) onComplete();
 }
 
 /* ======================= SHOW SELECT ======================= */
@@ -1836,8 +1784,11 @@ function spinRoulette() {
     let fileName = "/images/" + picked.toLowerCase() + "2sr.jpg";
     document.getElementById("memberPhoto").src = fileName;
 
-    // Tutup popup awal
+    // tutup popup awal
     document.getElementById("roulettePopup").style.display = "none";
+
+    // Reset tampilan capture sebelum memulai sesi baru
+    resetRouletteCapture();
 
     // Buka popup kamera + foto member
     document.getElementById("rouletteResultPopup").style.display = "block";
@@ -1859,6 +1810,266 @@ function startCamera() {
         });
 }
 
+/* ======================= CAPTURE FOTO 2S ======================= */
+let rouletteCaptureUrl = null;
+
+function loadRouletteImage(src) {
+    return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+    });
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+}
+
+function drawCoverImage(ctx, img, x, y, w, h) {
+    if (!img) return;
+    const iw = img.videoWidth || img.naturalWidth || img.width || 0;
+    const ih = img.videoHeight || img.naturalHeight || img.height || 0;
+    if (!iw || !ih) return;
+    const scale = Math.max(w / iw, h / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
+function drawRoulettePanel(ctx, img, x, y, w, h) {
+    const pad = 10;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(214, 51, 108, 0.2)";
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = "#ffffff";
+    roundRectPath(ctx, x, y, w, h, 26);
+    ctx.fill();
+    ctx.restore();
+
+    const ix = x + pad;
+    const iy = y + pad;
+    const iw = w - pad * 2;
+    const ih = h - pad * 2;
+
+    ctx.save();
+    roundRectPath(ctx, ix, iy, iw, ih, 18);
+    ctx.clip();
+    ctx.fillStyle = "#fde7ef";
+    ctx.fillRect(ix, iy, iw, ih);
+    drawCoverImage(ctx, img, ix, iy, iw, ih);
+    ctx.restore();
+}
+
+function resetRouletteCapture() {
+    rouletteCaptureUrl = null;
+
+    const stage = document.getElementById("rouletteCaptureStage");
+    const preview = document.getElementById("rouletteCapturePreview");
+    const retake = document.getElementById("rouletteRetakeBtn");
+    const download = document.getElementById("rouletteDownloadBtn");
+    const video = document.getElementById("cameraPreview");
+
+    if (stage) stage.style.display = "flex";
+    if (preview) {
+        preview.style.display = "none";
+        preview.removeAttribute("src");
+    }
+    if (retake) retake.style.display = "none";
+    if (download) {
+        download.disabled = true;
+        download.style.display = "none";
+    }
+    if (video) video.style.display = "block";
+}
+
+async function captureRoulettePhoto() {
+    const video = document.getElementById("cameraPreview");
+    if (!video || !video.videoWidth || !video.videoHeight) {
+        __alert("Kamera belum siap. Tunggu sebentar lalu coba lagi ya.");
+        return;
+    }
+
+    const member = document.getElementById("memberPhoto");
+    const memberImg = await loadRouletteImage(member ? member.src : "");
+    const resultName = (document.getElementById("rouletteResultName")?.innerText || "2S Roulette").trim();
+
+    const W = 1080;
+    const H = 1080;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#fff6f9");
+    bg.addColorStop(0.55, "#ffeaf2");
+    bg.addColorStop(1, "#ffd9e7");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const bubbles = [
+        [70, 130, 130, "rgba(255,255,255,0.5)"],
+        [1020, 250, 100, "rgba(255,255,255,0.45)"],
+        [40, 980, 150, "rgba(255,255,255,0.38)"],
+        [1010, 1010, 170, "rgba(255,255,255,0.5)"],
+    ];
+    bubbles.forEach(([x, y, r, color]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+    });
+
+    const FONT = '"Poppins", "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillStyle = "#d6336c";
+    ctx.font = `700 22px ${FONT}`;
+    ctx.fillText("TACT.ID  ·  MONOPOLI GEN 12", W / 2, 62);
+
+    ctx.fillStyle = "#241a2e";
+    ctx.font = `800 54px ${FONT}`;
+    ctx.fillText("2S ROULETTE", W / 2, 126);
+
+    ctx.fillStyle = "#72677d";
+    ctx.font = `600 28px ${FONT}`;
+    ctx.fillText(resultName, W / 2, 176);
+
+    const panelW = 462;
+    const panelH = 600;
+    const gap = 24;
+    const startX = (W - panelW * 2 - gap) / 2;
+    const panelY = 224;
+
+    drawRoulettePanel(ctx, video, startX, panelY, panelW, panelH);
+    drawRoulettePanel(ctx, memberImg, startX + panelW + gap, panelY, panelW, panelH);
+
+    // Label di bawah tiap foto
+    ctx.fillStyle = "#b23a67";
+    ctx.font = `700 24px ${FONT}`;
+    ctx.fillText("KAMU", startX + panelW / 2, panelY + panelH + 42);
+    ctx.fillText("MEMBER", startX + panelW + gap + panelW / 2, panelY + panelH + 42);
+
+    // ===== WATERMARK =====
+    // 1) Watermark diagonal berulang di atas foto, supaya hasil capture
+    //    tidak bisa dipakai ulang tanpa meninggalkan identitas TACT.id.
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(-Math.PI / 7.5);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(214, 51, 108, 0.085)";
+    ctx.font = `800 44px ${FONT}`;
+    for (let row = -3; row <= 3; row++) {
+        const cols = row % 2 === 0 ? 4 : 3;
+        const stepX = 360;
+        const rowY = row * 190;
+        for (let col = 0; col < cols; col++) {
+            const offsetX = (col - (cols - 1) / 2) * stepX;
+            ctx.fillText("TACT.ID", offsetX, rowY);
+        }
+    }
+    ctx.restore();
+
+    // 2) Badge brand di pojok kiri atas
+    const badgeX = 40;
+    const badgeY = 32;
+    const badgeW = 214;
+    const badgeH = 58;
+    roundRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 29);
+    ctx.fillStyle = "rgba(214, 51, 108, 0.12)";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(214, 51, 108, 0.35)";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(badgeX + 34, badgeY + badgeH / 2, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#d6336c";
+    ctx.fill();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#b02a5d";
+    ctx.font = `800 23px ${FONT}`;
+    ctx.fillText("tact.id", badgeX + 56, badgeY + 21);
+    ctx.fillStyle = "#c15684";
+    ctx.font = `600 12px ${FONT}`;
+    ctx.fillText("ORIGINAL CAPTURE", badgeX + 56, badgeY + 41);
+
+    // 3) Badge kecil di pojok kanan atas
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#d6336c";
+    ctx.font = `700 18px ${FONT}`;
+    ctx.fillText("GEN 12", W - 44, 46);
+    ctx.fillStyle = "#a08fa8";
+    ctx.font = `600 13px ${FONT}`;
+    ctx.fillText("2S ROULETTE", W - 44, 70);
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#241a2e";
+    ctx.font = `600 24px ${FONT}`;
+    ctx.fillText("Coba 2S Roulette di Monopoli Gen 12", W / 2, 940);
+
+    ctx.fillStyle = "#d6336c";
+    ctx.font = `800 28px ${FONT}`;
+    ctx.fillText(`${publicShareHost()}/game/monopoli`, W / 2, 986);
+
+    ctx.fillStyle = "#a08fa8";
+    ctx.font = `500 19px ${FONT}`;
+    ctx.fillText("TACT.id · Fansite Jazzlyn Trisha", W / 2, 1034);
+
+    rouletteCaptureUrl = canvas.toDataURL("image/png");
+
+    const stage = document.getElementById("rouletteCaptureStage");
+    const preview = document.getElementById("rouletteCapturePreview");
+    const retake = document.getElementById("rouletteRetakeBtn");
+    const download = document.getElementById("rouletteDownloadBtn");
+
+    if (stage) stage.style.display = "none";
+    if (preview) {
+        preview.src = rouletteCaptureUrl;
+        preview.style.display = "block";
+    }
+    if (retake) retake.style.display = "inline-flex";
+    if (download) {
+        download.disabled = false;
+        download.style.display = "inline-flex";
+    }
+}
+
+function retakeRoulettePhoto() {
+    resetRouletteCapture();
+}
+
+function downloadRoulettePhoto() {
+    if (!rouletteCaptureUrl) return;
+    const a = document.createElement("a");
+    a.href = rouletteCaptureUrl;
+    a.download = "2s-roulette.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
 /* ======================= CLOSE RESULT ======================= */
 function closeRouletteResult() {
     let video = document.getElementById("cameraPreview");
@@ -1866,9 +2077,11 @@ function closeRouletteResult() {
     // Matikan kamera
     if (video.srcObject) {
         video.srcObject.getTracks().forEach(t => t.stop());
+        video.srcObject = null;
     }
 
     document.getElementById("rouletteResultPopup").style.display = "none";
+    resetRouletteCapture();
     nextTurn();
 }
 
@@ -1963,6 +2176,9 @@ function tampil2SMember() {
     document.getElementById("rouletteResultName").innerText = "2S " + selectedMember;
     document.getElementById("memberPhoto").src = memberImages[selectedMember];
 
+    // reset tampilan capture untuk sesi baru
+    resetRouletteCapture();
+
     // tampil popup hasil
     document.getElementById("rouletteResultPopup").style.display = "flex";
 
@@ -1986,6 +2202,7 @@ function close2SPopup(){
         video.srcObject = null;
     }
 
+    resetRouletteCapture();
     nextTurn(); // lanjut giliran berikutnya
 }
 
@@ -2047,6 +2264,10 @@ __bodyAdd("click", function startMusic() {
   try { __api.closeShowSelectPopup = closeShowSelectPopup } catch (e) { /* nested/!defined */ }
   try { __api.closeVideoPopup = closeVideoPopup } catch (e) { /* nested/!defined */ }
   try { __api.spinRoulette = spinRoulette } catch (e) { /* nested/!defined */ }
+  try { __api.captureRoulettePhoto = captureRoulettePhoto } catch (e) { /* nested/!defined */ }
+  try { __api.retakeRoulettePhoto = retakeRoulettePhoto } catch (e) { /* nested/!defined */ }
+  try { __api.downloadRoulettePhoto = downloadRoulettePhoto } catch (e) { /* nested/!defined */ }
+  try { __api.resetRouletteCapture = resetRouletteCapture } catch (e) { /* nested/!defined */ }
   try { __api.closeRoulettePopup = closeRoulettePopup } catch (e) { /* nested/!defined */ }
   try { __api.closeRouletteResult = closeRouletteResult } catch (e) { /* nested/!defined */ }
   try { __api.playIdn = playIdn } catch (e) { /* nested/!defined */ }

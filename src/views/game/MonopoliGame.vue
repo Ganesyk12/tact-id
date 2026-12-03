@@ -73,10 +73,38 @@ onUnmounted(() => {
           <button id="rollBtn" @click="api.rollDice()">Lempar Dadu</button>
       
           <!-- HUD PLAYER (UANG, ASET, UTANG) -->
-          <div class="playerHUD p1" id="hud1">P1<br>💰uang 1500<br>🏠aset 0<br>💸utang 0</div>
-          <div class="playerHUD p2" id="hud2">P2<br>💰uang 1500<br>🏠aset 0<br>💸utang 0</div>
-          <div class="playerHUD p3" id="hud3">P3<br>💰uang 1500<br>🏠aset 0<br>💸utang 0</div>
-          <div class="playerHUD p4" id="hud4">P4<br>💰uang 1500<br>🏠aset 0<br>💸utang 0</div>
+          <div class="playerHUD p1" id="hud1">
+            <div class="hud-name"><span class="hud-dot" style="--hud-color:#ff7675"></span><span class="hud-name-text">Pemain 1</span></div>
+            <div class="hud-stats">
+              <div class="hud-stat hud-stat--money"><span class="hud-ico">💰</span><span class="hud-label">Uang</span><span class="hud-val">$1.500</span></div>
+              <div class="hud-stat hud-stat--asset"><span class="hud-ico">🏠</span><span class="hud-label">Aset</span><span class="hud-val">$0</span></div>
+              <div class="hud-stat hud-stat--debt is-zero"><span class="hud-ico">💸</span><span class="hud-label">Utang</span><span class="hud-val">$0</span></div>
+            </div>
+          </div>
+          <div class="playerHUD p2" id="hud2">
+            <div class="hud-name"><span class="hud-dot" style="--hud-color:#74b9ff"></span><span class="hud-name-text">Pemain 2</span></div>
+            <div class="hud-stats">
+              <div class="hud-stat hud-stat--money"><span class="hud-ico">💰</span><span class="hud-label">Uang</span><span class="hud-val">$1.500</span></div>
+              <div class="hud-stat hud-stat--asset"><span class="hud-ico">🏠</span><span class="hud-label">Aset</span><span class="hud-val">$0</span></div>
+              <div class="hud-stat hud-stat--debt is-zero"><span class="hud-ico">💸</span><span class="hud-label">Utang</span><span class="hud-val">$0</span></div>
+            </div>
+          </div>
+          <div class="playerHUD p3" id="hud3">
+            <div class="hud-name"><span class="hud-dot" style="--hud-color:#2ecc8f"></span><span class="hud-name-text">Pemain 3</span></div>
+            <div class="hud-stats">
+              <div class="hud-stat hud-stat--money"><span class="hud-ico">💰</span><span class="hud-label">Uang</span><span class="hud-val">$1.500</span></div>
+              <div class="hud-stat hud-stat--asset"><span class="hud-ico">🏠</span><span class="hud-label">Aset</span><span class="hud-val">$0</span></div>
+              <div class="hud-stat hud-stat--debt is-zero"><span class="hud-ico">💸</span><span class="hud-label">Utang</span><span class="hud-val">$0</span></div>
+            </div>
+          </div>
+          <div class="playerHUD p4" id="hud4">
+            <div class="hud-name"><span class="hud-dot" style="--hud-color:#e0b400"></span><span class="hud-name-text">Pemain 4</span></div>
+            <div class="hud-stats">
+              <div class="hud-stat hud-stat--money"><span class="hud-ico">💰</span><span class="hud-label">Uang</span><span class="hud-val">$1.500</span></div>
+              <div class="hud-stat hud-stat--asset"><span class="hud-ico">🏠</span><span class="hud-label">Aset</span><span class="hud-val">$0</span></div>
+              <div class="hud-stat hud-stat--debt is-zero"><span class="hud-ico">💸</span><span class="hud-label">Utang</span><span class="hud-val">$0</span></div>
+            </div>
+          </div>
       
       <!-- BOARD -->
       <div class="corner cell" style="grid-column: 1; grid-row: 1;">BEBAS<br>KELILING</div>
@@ -574,7 +602,7 @@ onUnmounted(() => {
           <button @click="api.closeRoulettePopup()" style="background:#aaa;">Tutup</button>
       </div>
       
-      <!-- ===================== POPUP 2S RESULT (KAMERA + FOTO) ===================== -->
+      <!-- ===================== POPUP 2S RESULT (KAMERA + FOTO + CAPTURE) ===================== -->
       <div id="rouletteResultPopup" style="
           position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
           background:white; padding:15px; border-radius:12px; 
@@ -583,25 +611,28 @@ onUnmounted(() => {
       
           <h3 id="rouletteResultName" style="text-align:center; margin-bottom:10px;"></h3>
       
-          <div style="display:flex; gap:10px; justify-content:center;">
-      
+          <div id="rouletteCaptureStage" class="roulette-capture-stage">
               <!-- Kamera -->
-              <div style="flex:1; text-align:center;">
-                  <video id="cameraPreview" autoplay playsinline style="
-                      width:100%; border-radius:12px; background:#000;"></video>
+              <div class="roulette-shot">
+                  <video id="cameraPreview" autoplay playsinline></video>
+                  <span class="roulette-shot__tag">Kamu</span>
               </div>
       
               <!-- Foto member -->
-              <div style="flex:1; text-align:center;">
-                  <img id="memberPhoto" src="" style="
-                      width:100%; border-radius:12px; object-fit:cover;">
+              <div class="roulette-shot">
+                  <img id="memberPhoto" src="" alt="Foto member">
+                  <span class="roulette-shot__tag">Member</span>
               </div>
-      
           </div>
       
-          <br>
-          <button @click="api.closeRouletteResult()" 
-              style="background:#e74c3c; color:white; padding:8px 15px;">Tutup</button>
+          <img id="rouletteCapturePreview" class="roulette-capture-preview" alt="Hasil capture 2S Roulette" />
+      
+          <div class="roulette-actions">
+              <button type="button" class="roulette-btn roulette-btn--capture" @click="api.captureRoulettePhoto()">📸 Capture</button>
+              <button type="button" class="roulette-btn roulette-btn--ghost" id="rouletteRetakeBtn" style="display:none;" @click="api.retakeRoulettePhoto()">🔄 Ulangi</button>
+              <button type="button" class="roulette-btn roulette-btn--ghost" id="rouletteDownloadBtn" disabled @click="api.downloadRoulettePhoto()">⬇️ Unduh</button>
+              <button type="button" class="roulette-btn roulette-btn--close" @click="api.closeRouletteResult()">Tutup</button>
+          </div>
       </div>
       
       <!-- ===================== POPUP VIDEO YOUTUBE ===================== -->
@@ -747,41 +778,6 @@ onUnmounted(() => {
                   font-size:16px;
               ">Lihat 2S</button>
           </div>
-      </div>
-      
-      <!-- ===================== POPUP 2S HASIL (KAMERA + FOTO) ===================== -->
-      <div id="rouletteResultPopup" style="
-          position: fixed;
-          top: 50%; left: 50%;
-          transform: translate(-50%, -50%);
-          background: white;
-          padding: 15px;
-          border-radius: 12px;
-          box-shadow: 0 0 20px rgba(0,0,0,0.3);
-          display: none;
-          width: 90%; max-width: 700px;
-          z-index: 10000;
-      ">
-          <h3 id="rouletteResultName" style="text-align:center; margin-bottom:10px;"></h3>
-      
-          <div style="display:flex; gap:10px; justify-content:center;">
-              <!-- Kamera live -->
-              <div style="flex:1; text-align:center;">
-                  <video id="cameraPreview" autoplay playsinline style="
-                      width:100%; border-radius:12px; background:#000;">
-                  </video>
-              </div>
-      
-              <!-- Foto member -->
-              <div style="flex:1; text-align:center;">
-                  <img id="memberPhoto" src="" style="
-                      width:100%; border-radius:12px; object-fit:cover;">
-              </div>
-          </div>
-      
-          <br>
-          <button @click="api.close2SPopup()" 
-              style="background:#e74c3c; color:white; padding:8px 15px; border-radius:8px;">Tutup</button>
       </div>
       
       </div>
